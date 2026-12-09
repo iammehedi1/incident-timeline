@@ -13,6 +13,12 @@ class IncidentTimelineTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite(); // tests must not depend on a frontend build
+    }
+
     private function incident(array $overrides = []): Incident
     {
         return Incident::create($overrides + [
