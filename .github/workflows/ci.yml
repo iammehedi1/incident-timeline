@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, sqlite3
+          coverage: none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Composer install
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare app and SQLite database
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+      - name: Feature tests
+        run: php artisan test
+
+      - name: npm ci
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Frontend build (Laravel Vite)
+        run: npm run build
+
+      - name: Seed the PHP-FPM incident and export it
+        run: |
+          php artisan migrate:fresh --seed --force
+          php artisan incident:snapshot site-data
+      - name: TypeScript export matches Laravel export byte for byte
+        run: npm run parity
+      - name: Static walkthrough build
+        run: npm run build:pages
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser check, Laravel app (desktop, mobile, keyboard)
+        run: |
+          php artisan serve --host=127.0.0.1 --port=10700 > serve.log 2>&1 &
+          sleep 3
+          SHOTS_DIR=shots node scripts/browser-check.mjs app http://127.0.0.1:10700
+      - name: Browser check, static walkthrough
+        run: |
+          npx vite preview --config vite.pages.config.ts > preview.log 2>&1 &
+          sleep 3
+          SHOTS_DIR=shots node scripts/browser-check.mjs pages http://127.0.0.1:10703/
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: browser-check-screenshots
+          path: shots/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        with:
+          name: example-exports
+          path: site-data/

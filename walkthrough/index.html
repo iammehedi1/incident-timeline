@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident Timeline: seeded walkthrough</title>
+  <meta name="description" content="Static walkthrough of a Laravel + SQLite incident timeline: synthetic PHP-FPM incident, evidence, hypotheses and deterministic Markdown exports.">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand">Incident Timeline</span>
+    <span class="note">Static walkthrough. Synthetic data. <a href="https://github.com/iammehedi1/incident-timeline">Source on GitHub</a></span>
+  </div>
+</header>
+<div class="wrap">
+  <header class="incident-head" id="incident-head">
+    <h1 id="title">Loading the seeded incident</h1>
+    <p class="lede">This page replays a fictional PHP-FPM incident seeded into the Laravel and SQLite app. Add evidence, settle hypotheses and export Markdown here. Your changes stay in this tab only. The example files at the bottom of the export panel were produced by the real app in CI.</p>
+    <dl class="meta" id="meta"></dl>
+    <p class="flash" role="status" id="status" hidden></p>
+  </header>
+</div>
+<main id="main" class="wrap workspace">
+  <section id="timeline" aria-labelledby="timeline-h">
+    <div class="section-head">
+      <h2 id="timeline-h">Timeline</h2>
+      <span class="hint" id="count"></span>
+    </div>
+    <form class="panel form-grid two" id="evidence-form" novalidate style="margin-bottom:1.5rem">
+      <h3 class="full">Add evidence</h3>
+      <div class="field">
+        <label for="occurred_at" id="occurred-label">Time in the incident zone</label>
+        <input id="occurred_at" name="occurred_at" type="datetime-local" step="1" value="2026-11-12T08:25:00">
+        <p class="error" id="occurred_at-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="source">Source</label>
+        <small>Log, metric, ticket or person.</small>
+        <input id="source" name="source" type="text" maxlength="120" value="Metrics">
+        <p class="error" id="source-error" hidden></p>
+      </div>
+      <fieldset class="full">
+        <legend>Visibility</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="visibility" value="internal" checked> Internal only</label>
+          <label class="choice"><input type="radio" name="visibility" value="customer"> Customer-visible</label>
+        </div>
+      </fieldset>
+      <div class="field full">
+        <label for="body">What happened</label>
+        <textarea id="body" name="body" maxlength="5000">Error budget burn back under 1x. Try markup like &lt;b&gt;this&lt;/b&gt; or [a link](https://example.invalid): exports keep it literal.</textarea>
+        <p class="error" id="body-error" hidden></p>
+      </div>
+      <div class="actions full">
+        <button class="btn" type="submit">Add evidence</button>
+        <button class="btn btn-quiet" type="button" id="reset">Reset sample data</button>
+      </div>
+    </form>
+    <fieldset style="margin-bottom:0.75rem">
+      <legend>Show</legend>
+      <div class="choices" id="filter">
+        <label class="choice"><input type="radio" name="filter" value="all" checked> All entries</label>
+        <label class="choice"><input type="radio" name="filter" value="customer"> Customer-visible</label>
+        <label class="choice"><input type="radio" name="filter" value="internal"> Internal</label>
+      </div>
+    </fieldset>
+    <ol class="timeline" id="entries" aria-live="polite"></ol>
+  </section>
+
+  <aside class="side">
+    <section id="hypotheses" class="panel" aria-labelledby="hyp-h">
+      <div class="section-head"><h2 id="hyp-h">Hypotheses</h2><span class="hint" id="hyp-count"></span></div>
+      <ul class="hyp-list" id="hyp-list"></ul>
+      <form class="form-grid" id="hyp-form" novalidate>
+        <div class="field">
+          <label for="statement">New hypothesis</label>
+          <textarea id="statement" name="statement" maxlength="2000"></textarea>
+          <p class="error" id="statement-error" hidden></p>
+        </div>
+        <div class="actions"><button class="btn" type="submit">Record hypothesis</button></div>
+      </form>
+    </section>
+
+    <section id="export" class="panel" aria-labelledby="export-h">
+      <h2 id="export-h">Export</h2>
+      <fieldset style="margin-top:0.75rem">
+        <legend>Share internal entries in the customer update</legend>
+        <p class="hint">Off by default. Only customer-visible entries go out unless you tick one here.</p>
+        <div class="check-list" id="include-list"></div>
+      </fieldset>
+      <div class="actions" style="margin-top:1rem">
+        <button class="btn" type="button" id="dl-customer">Download customer update</button>
+        <button class="btn btn-quiet" type="button" id="dl-postmortem">Download postmortem</button>
+      </div>
+      <div data-preview>
+        <div class="tabs" role="tablist" aria-label="Export preview">
+          <button class="tab" role="tab" id="tab-customer" aria-selected="true" aria-controls="preview">Customer update</button>
+          <button class="tab" role="tab" id="tab-postmortem" aria-selected="false" aria-controls="preview" tabindex="-1">Postmortem</button>
+        </div>
+        <pre class="preview" id="preview" role="tabpanel" aria-labelledby="tab-customer" tabindex="0">Loading</pre>
+      </div>
+      <h3 style="margin-top:1.5rem">Example exports from the Laravel app</h3>
+      <p class="hint" style="margin-top:0.25rem">Generated in CI from the seeded SQLite database, before any change on this page. The live preview above uses the same export logic and is checked byte for byte against these files.</p>
+      <ul class="downloads">
+        <li><a href="./customer-update.md" download>customer-update.md</a></li>
+        <li><a href="./postmortem.md" download>postmortem.md</a></li>
+        <li><a href="./incident.json" download>incident.json</a> (snapshot)</li>
+      </ul>
+    </section>
+  </aside>
+</main>
+<noscript><p class="wrap empty">This walkthrough needs JavaScript. The example exports are still available: <a href="./customer-update.md">customer-update.md</a>, <a href="./postmortem.md">postmortem.md</a>.</p></noscript>
+</body>
+</html>
