@@ -3,115 +3,309 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Incident Timeline: seeded walkthrough</title>
-  <meta name="description" content="Static walkthrough of a Laravel + SQLite incident timeline: synthetic PHP-FPM incident, evidence, hypotheses and deterministic Markdown exports.">
+  <title>Incident Timeline: log import, UTC evidence, postmortem (demo)</title>
+  <meta name="description" content="Paste nginx, Apache, PHP-FPM and WordPress debug.log lines and get UTC timeline evidence with DST and zone warnings, TTD/TTA/TTM/TTR, status updates and a blameless postmortem. Runs the same TypeScript as the Laravel app.">
+  <meta name="theme-color" content="#141414">
   <script type="module" src="./main.ts"></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="topbar">
+<a class="skip" href="#work">Skip to the work areas</a>
+<header class="band">
   <div class="wrap">
-    <span class="brand">Incident Timeline</span>
-    <span class="note">Static walkthrough. Synthetic data. <a href="https://github.com/iammehedi1/incident-timeline">Source on GitHub</a></span>
+    <a class="wordmark" href="./">Incident Timeline</a>
+    <span class="band-note">Demo with synthetic data. Same TypeScript core as the Laravel app. <a href="https://github.com/iammehedi1/incident-timeline">Source on GitHub</a></span>
   </div>
 </header>
+
 <div class="wrap">
-  <header class="incident-head" id="incident-head">
-    <h1 id="title">Loading the seeded incident</h1>
-    <p class="lede">This page replays a fictional PHP-FPM incident seeded into the Laravel and SQLite app. Add evidence, settle hypotheses and export Markdown here. Your changes stay in this tab only. The example files at the bottom of the export panel were produced by the real app in CI.</p>
-    <dl class="meta" id="meta"></dl>
-    <p class="flash" role="status" id="status" hidden></p>
-  </header>
-</div>
-<main id="main" class="wrap workspace">
-  <section id="timeline" aria-labelledby="timeline-h">
-    <div class="section-head">
-      <h2 id="timeline-h">Timeline</h2>
-      <span class="hint" id="count"></span>
+  <section class="head" aria-labelledby="title">
+    <div class="head-top">
+      <span class="sev" id="sev">SEV</span>
+      <span class="tag" id="status-tag">Loading</span>
+      <span class="hint" id="affected"></span>
     </div>
-    <form class="panel form-grid two" id="evidence-form" novalidate style="margin-bottom:1.5rem">
-      <h3 class="full">Add evidence</h3>
-      <div class="field">
-        <label for="occurred_at" id="occurred-label">Time in the incident zone</label>
-        <input id="occurred_at" name="occurred_at" type="datetime-local" step="1" value="2026-11-12T08:25:00">
-        <p class="error" id="occurred_at-error" hidden></p>
-      </div>
-      <div class="field">
-        <label for="source">Source</label>
-        <small>Log, metric, ticket or person.</small>
-        <input id="source" name="source" type="text" maxlength="120" value="Metrics">
-        <p class="error" id="source-error" hidden></p>
-      </div>
-      <fieldset class="full">
-        <legend>Visibility</legend>
-        <div class="choices">
-          <label class="choice"><input type="radio" name="visibility" value="internal" checked> Internal only</label>
-          <label class="choice"><input type="radio" name="visibility" value="customer"> Customer-visible</label>
+    <h1 id="title">Loading the seeded incident</h1>
+    <p class="lede">A fictional checkout outage, seeded into the Laravel and SQLite app and exported in CI. Paste logs, settle hypotheses and write the postmortem here; changes stay in this tab.</p>
+    <dl class="meta" id="meta"></dl>
+    <dl class="metrics" id="metrics" aria-label="Response metrics"></dl>
+    <div class="problems" id="problems"></div>
+
+    <figure class="diagram" aria-labelledby="diagram-h">
+      <div class="diagram-head">
+        <h2 id="diagram-h">Line diagram</h2>
+        <div class="field">
+          <label for="axis-zone">Clock</label>
+          <select id="axis-zone"></select>
         </div>
-      </fieldset>
-      <div class="field full">
-        <label for="body">What happened</label>
-        <textarea id="body" name="body" maxlength="5000">Error budget burn back under 1x. Try markup like &lt;b&gt;this&lt;/b&gt; or [a link](https://example.invalid): exports keep it literal.</textarea>
-        <p class="error" id="body-error" hidden></p>
       </div>
-      <div class="actions full">
-        <button class="btn" type="submit">Add evidence</button>
-        <button class="btn btn-quiet" type="button" id="reset">Reset sample data</button>
+      <div id="diagram"></div>
+      <ul class="diagram-legend" id="legend"></ul>
+    </figure>
+    <p class="flash" role="status" id="status" hidden></p>
+  </section>
+</div>
+
+<main id="work" class="wrap" tabindex="-1">
+  <div class="worktabs" role="tablist" aria-label="Work areas" id="worktabs">
+    <button role="tab" id="tab-timeline" aria-controls="p-timeline" aria-selected="true">Timeline <span class="count" id="n-timeline"></span></button>
+    <button role="tab" id="tab-import" aria-controls="p-import" aria-selected="false" tabindex="-1">Import logs</button>
+    <button role="tab" id="tab-hypotheses" aria-controls="p-hypotheses" aria-selected="false" tabindex="-1">Hypotheses <span class="count" id="n-hypotheses"></span></button>
+    <button role="tab" id="tab-postmortem" aria-controls="p-postmortem" aria-selected="false" tabindex="-1">Postmortem</button>
+    <button role="tab" id="tab-status" aria-controls="p-status" aria-selected="false" tabindex="-1">Status updates</button>
+    <button role="tab" id="tab-exports" aria-controls="p-exports" aria-selected="false" tabindex="-1">Exports</button>
+    <button role="tab" id="tab-history" aria-controls="p-history" aria-selected="false" tabindex="-1">History</button>
+  </div>
+
+  <section class="workpanel" role="tabpanel" id="p-timeline" aria-labelledby="tab-timeline">
+    <div class="panel-grid">
+      <div>
+        <div class="section-head"><h2>Timeline</h2><span class="hint" id="count"></span></div>
+        <div class="toolbar">
+          <fieldset>
+            <legend>Show</legend>
+            <div class="choices" id="filter">
+              <label class="choice"><input type="radio" name="filter" value="all" checked> All</label>
+              <label class="choice"><input type="radio" name="filter" value="customer"> Customer-visible</label>
+              <label class="choice"><input type="radio" name="filter" value="internal"> Internal</label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="route-filter">Source line</label>
+            <select id="route-filter"><option value="">Every line</option></select>
+          </div>
+        </div>
+        <ol class="timeline" id="entries"></ol>
       </div>
-    </form>
-    <fieldset style="margin-bottom:0.75rem">
-      <legend>Show</legend>
-      <div class="choices" id="filter">
-        <label class="choice"><input type="radio" name="filter" value="all" checked> All entries</label>
-        <label class="choice"><input type="radio" name="filter" value="customer"> Customer-visible</label>
-        <label class="choice"><input type="radio" name="filter" value="internal"> Internal</label>
-      </div>
-    </fieldset>
-    <ol class="timeline" id="entries"></ol>
+      <aside class="stack">
+        <form class="box form-grid" id="evidence-form" novalidate aria-labelledby="add-h">
+          <h3 id="add-h">Add an entry</h3>
+          <div class="field">
+            <label for="occurred_at" id="occurred-label">Time in the incident zone</label>
+            <input id="occurred_at" name="occurred_at" type="datetime-local" step="1" value="2026-11-12T08:25:00">
+            <p class="error" id="occurred_at-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="source">Source</label>
+            <small id="source-hint">Log, metric, ticket or person. Picks the line on the diagram.</small>
+            <input id="source" name="source" type="text" maxlength="120" value="Metrics" aria-describedby="source-hint">
+            <p class="error" id="source-error" hidden></p>
+          </div>
+          <fieldset>
+            <legend>Visibility</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="visibility" value="internal" checked> Internal</label>
+              <label class="choice"><input type="radio" name="visibility" value="customer"> Customer-visible</label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="body">What happened</label>
+            <textarea id="body" name="body" maxlength="5000">Error budget burn back under 1x. Markup like &lt;b&gt;this&lt;/b&gt; or [a link](https://example.invalid) stays literal in exports.</textarea>
+            <p class="error" id="body-error" hidden></p>
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit">Add entry</button>
+            <button class="btn btn-quiet" type="button" id="reset">Reset sample data</button>
+          </div>
+        </form>
+        <div class="box box-rail">
+          <h3>How times are kept</h3>
+          <p class="hint" style="margin-top:0.375rem">Stored in UTC. Shown in UTC, the incident zone with its offset, and your own zone. A wall time that happens twice when daylight saving ends is flagged; one that never happens is refused.</p>
+        </div>
+      </aside>
+    </div>
   </section>
 
-  <aside class="side">
-    <section id="hypotheses" class="panel" aria-labelledby="hyp-h">
-      <div class="section-head"><h2 id="hyp-h">Hypotheses</h2><span class="hint" id="hyp-count"></span></div>
-      <ul class="hyp-list" id="hyp-list"></ul>
-      <form class="form-grid" id="hyp-form" novalidate>
-        <div class="field">
-          <label for="statement">New hypothesis</label>
-          <textarea id="statement" name="statement" maxlength="2000"></textarea>
-          <p class="error" id="statement-error" hidden></p>
-        </div>
-        <div class="actions"><button class="btn" type="submit">Record hypothesis</button></div>
-      </form>
-    </section>
-
-    <section id="export" class="panel" aria-labelledby="export-h">
-      <h2 id="export-h">Export</h2>
-      <fieldset style="margin-top:0.75rem">
-        <legend>Share internal entries in the customer update</legend>
-        <p class="hint">Off by default. Only customer-visible entries go out unless you tick one here.</p>
-        <div class="check-list" id="include-list"></div>
-      </fieldset>
-      <div class="actions" style="margin-top:1rem">
-        <button class="btn" type="button" id="dl-customer">Download customer update</button>
-        <button class="btn btn-quiet" type="button" id="dl-postmortem">Download postmortem</button>
+  <section class="workpanel" role="tabpanel" id="p-import" aria-labelledby="tab-import" hidden>
+    <div class="section-head"><h2>Import logs</h2><span class="hint">nginx and Apache access/error logs, php-fpm log and slow log, PHP and WordPress debug.log, ISO-timestamped app logs</span></div>
+    <form id="import-form" class="form-grid two" novalidate>
+      <div class="field full">
+        <label for="logs">Paste log lines</label>
+        <small id="logs-hint">Up to 2 MB. Nothing leaves this page. Lines without a time zone are read in the zone below.</small>
+        <textarea id="logs" class="logs" spellcheck="false" aria-describedby="logs-hint"></textarea>
+        <p class="error" id="logs-error" hidden></p>
       </div>
+      <div class="field">
+        <label for="zone">Server zone for lines without one</label>
+        <input id="zone" type="text" list="zones" value="America/Chicago" autocomplete="off" spellcheck="false">
+        <datalist id="zones"></datalist>
+        <p class="error" id="zone-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="collapse">Merge repeats within (seconds)</label>
+        <input id="collapse" type="number" min="0" max="3600" step="1" value="300">
+      </div>
+      <div class="full actions">
+        <label class="inline-check"><input type="checkbox" id="redact" checked> Redact IPs, emails and secret query values</label>
+        <label class="inline-check"><input type="checkbox" id="include-success"> Keep 2xx and 3xx access lines</label>
+      </div>
+      <div class="actions full">
+        <button class="btn" type="submit">Parse</button>
+        <button class="btn btn-quiet" type="button" id="load-sample">Load sample logs</button>
+        <span class="hint" id="parse-time" aria-live="polite"></span>
+      </div>
+    </form>
+    <div id="import-result"></div>
+  </section>
+
+  <section class="workpanel" role="tabpanel" id="p-hypotheses" aria-labelledby="tab-hypotheses" hidden>
+    <div class="panel-grid">
+      <div>
+        <div class="section-head"><h2>Hypotheses</h2><span class="hint">A confirmed or rejected hypothesis must link the evidence it rests on.</span></div>
+        <ul class="hyp-list" id="hyp-list"></ul>
+      </div>
+      <aside>
+        <form class="box form-grid" id="hyp-form" novalidate aria-labelledby="hyp-add-h">
+          <h3 id="hyp-add-h">Record a hypothesis</h3>
+          <div class="field">
+            <label for="statement">Statement</label>
+            <small id="statement-hint">Write it down before testing it.</small>
+            <textarea id="statement" maxlength="2000" aria-describedby="statement-hint"></textarea>
+            <p class="error" id="statement-error" hidden></p>
+          </div>
+          <div class="actions"><button class="btn" type="submit">Record as open</button></div>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+  <section class="workpanel" role="tabpanel" id="p-postmortem" aria-labelledby="tab-postmortem" hidden>
+    <div class="stack">
+      <div id="blameless"></div>
+      <div>
+        <div class="section-head"><h2>Contributing factors</h2><span class="hint">Trigger, latent conditions, detection gaps, response</span></div>
+        <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Category</th><th scope="col">Factor</th></tr></thead><tbody id="factors"></tbody></table></div>
+        <form class="form-grid two" id="factor-form" novalidate style="margin-top:1rem">
+          <div class="field">
+            <label for="f-category">Category</label>
+            <select id="f-category"></select>
+          </div>
+          <div class="field">
+            <label for="f-description">Factor</label>
+            <input id="f-description" type="text" maxlength="2000" placeholder="Describe the condition, not the person">
+            <p class="error" id="f-description-error" hidden></p>
+          </div>
+          <div class="actions full"><button class="btn btn-quiet" type="submit">Add factor</button></div>
+        </form>
+      </div>
+      <div>
+        <div class="section-head"><h2>Action items</h2><span class="hint" id="actions-count"></span></div>
+        <div class="table-wrap"><table class="data"><thead><tr><th scope="col" class="cell-check">Done</th><th scope="col">Action</th><th scope="col">Type</th><th scope="col">Owner</th><th scope="col">Due</th></tr></thead><tbody id="actions"></tbody></table></div>
+        <form class="form-grid two" id="action-form" novalidate style="margin-top:1rem">
+          <div class="field full">
+            <label for="a-title">Action</label>
+            <input id="a-title" type="text" maxlength="300">
+            <p class="error" id="a-title-error" hidden></p>
+          </div>
+          <div class="field"><label for="a-kind">Type</label><select id="a-kind"></select></div>
+          <div class="field">
+            <label for="a-owner">Owner</label>
+            <input id="a-owner" type="text" maxlength="120" placeholder="Team or role">
+            <p class="error" id="a-owner-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="a-due">Due</label>
+            <input id="a-due" type="date" value="2026-12-01">
+            <p class="error" id="a-due-error" hidden></p>
+          </div>
+          <div class="actions full"><button class="btn btn-quiet" type="submit">Add action item</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="workpanel" role="tabpanel" id="p-status" aria-labelledby="tab-status" hidden>
+    <div class="panel-grid">
+      <div>
+        <div class="section-head"><h2>Status page update</h2><span class="hint">Filled from the incident's own fields and the severity policy</span></div>
+        <form id="status-form" class="form-grid" novalidate>
+          <fieldset>
+            <legend>State</legend>
+            <div class="choices" id="status-choices"></div>
+          </fieldset>
+          <div class="field">
+            <label for="post-at" id="post-at-label">Post time</label>
+            <input id="post-at" type="datetime-local" step="1" value="2026-11-12T08:07:00">
+            <p class="error" id="post-at-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="post-body" id="post-title"></label>
+            <small id="post-hint">Edit before posting. Plain text, ready to paste into a status page.</small>
+            <textarea id="post-body" rows="6" aria-describedby="post-hint"></textarea>
+          </div>
+          <div class="actions"><button class="btn" type="submit">Add to timeline as customer-visible</button><button class="btn btn-quiet" type="button" id="post-reset">Regenerate</button></div>
+        </form>
+      </div>
+      <aside class="stack">
+        <div>
+          <h3>Customer update cadence</h3>
+          <ul id="cadence" class="hint" style="margin:0.5rem 0 0;padding-left:1.25rem"></ul>
+        </div>
+        <div>
+          <h3>Severity policy</h3>
+          <div class="table-wrap" style="margin-top:0.5rem"><table class="data policy"><thead><tr><th scope="col">Level</th><th scope="col">Meaning</th><th scope="col" class="num">Update every</th></tr></thead><tbody id="policy"></tbody></table></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="workpanel" role="tabpanel" id="p-exports" aria-labelledby="tab-exports" hidden>
+    <div class="panel-grid">
       <div data-preview>
+        <div class="section-head"><h2>Markdown exports</h2><span class="hint">Escaped so user text renders literally. Same input, same bytes.</span></div>
         <div class="tabs" role="tablist" aria-label="Export preview">
-          <button class="tab" role="tab" id="tab-customer" aria-selected="true" aria-controls="preview">Customer update</button>
-          <button class="tab" role="tab" id="tab-postmortem" aria-selected="false" aria-controls="preview" tabindex="-1">Postmortem</button>
+          <button role="tab" id="tab-customer" aria-selected="true" aria-controls="preview">Customer update</button>
+          <button role="tab" id="tab-pm" aria-selected="false" aria-controls="preview" tabindex="-1">Postmortem</button>
         </div>
         <pre class="preview" id="preview" role="tabpanel" aria-labelledby="tab-customer" tabindex="0">Loading</pre>
       </div>
-      <h3 style="margin-top:1.5rem">Example exports from the Laravel app</h3>
-      <p class="hint" style="margin-top:0.25rem">Generated in CI from the seeded SQLite database, before any change on this page. The live preview above uses the same export logic and is checked byte for byte against these files.</p>
-      <ul class="downloads">
-        <li><a href="./customer-update.md" download>customer-update.md</a></li>
-        <li><a href="./postmortem.md" download>postmortem.md</a></li>
-        <li><a href="./incident.json" download>incident.json</a> (snapshot)</li>
-      </ul>
-    </section>
-  </aside>
+      <aside class="stack">
+        <fieldset>
+          <legend>Share internal entries in the customer update</legend>
+          <p class="hint">Off by default. Only customer-visible entries go out unless you tick one.</p>
+          <div class="check-list" id="include-list" style="margin-top:0.5rem"></div>
+        </fieldset>
+        <div class="actions">
+          <button class="btn" type="button" id="dl-customer">Download customer update</button>
+          <button class="btn btn-quiet" type="button" id="dl-postmortem">Download postmortem</button>
+          <button class="btn btn-quiet" type="button" id="dl-json">Download incident.json</button>
+        </div>
+        <div>
+          <h3>Files generated by the Laravel app in CI</h3>
+          <p class="hint" style="margin-top:0.25rem">From the seeded SQLite database, before any change on this page. CI checks that this page's TypeScript gives the same bytes.</p>
+          <ul id="ci-files" style="margin:0.5rem 0 0;padding-left:1.25rem">
+            <li><a href="./customer-update.md">customer-update.md</a></li>
+            <li><a href="./postmortem.md">postmortem.md</a></li>
+            <li><a href="./incident.json">incident.json</a> (snapshot)</li>
+            <li><a href="./sample.log">sample.log</a> (the pasted logs)</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="workpanel" role="tabpanel" id="p-history" aria-labelledby="tab-history" hidden>
+    <div class="section-head"><h2>Response metrics across incidents</h2><span class="hint" id="history-note"></span></div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th scope="col">Incident</th><th scope="col">Severity</th><th scope="col" class="num">TTD</th><th scope="col" class="num">TTA</th><th scope="col" class="num">TTM</th><th scope="col" class="num">TTR</th></tr></thead>
+        <tbody id="history"></tbody>
+        <tfoot id="history-foot"></tfoot>
+      </table>
+    </div>
+    <div class="box box-rail" style="margin-top:1.5rem;max-width:72ch">
+      <h3>How these are measured</h3>
+      <ul id="metric-defs" class="hint" style="margin:0.5rem 0 0;padding-left:1.25rem"></ul>
+      <p class="hint" style="margin-top:0.5rem">The mean is shown next to the median because one slow detection (a certificate that expired overnight) moves the mean far more than the median. An incident without a milestone is left out of that metric, and n says how many counted.</p>
+    </div>
+  </section>
 </main>
-<noscript><p class="wrap empty">This walkthrough needs JavaScript. The example exports are still available: <a href="./customer-update.md">customer-update.md</a>, <a href="./postmortem.md">postmortem.md</a>.</p></noscript>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>All incidents, hosts, addresses and people on this page are fictional. Hosts use example.com; addresses come from the documentation ranges and are redacted on import.</p>
+    <p id="build-note"></p>
+  </div>
+</footer>
+<noscript><p class="wrap empty">This demo needs JavaScript. The exports are still available: <a href="./customer-update.md">customer-update.md</a>, <a href="./postmortem.md">postmortem.md</a>.</p></noscript>
 </body>
 </html>

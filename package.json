@@ -5,11 +5,15 @@
         "build": "vite build",
         "dev": "vite --host 127.0.0.1 --port 10701",
         "typecheck": "tsc --noEmit",
-        "parity": "node scripts/parity.ts site-data",
+        "test": "node --test tests/ts/*.test.ts",
+        "fixtures:update": "node scripts/fixtures.ts --update",
         "build:pages": "vite build --config vite.pages.config.ts",
+        "bench": "node scripts/bench.ts site-data/bench.json",
         "browser-check": "node scripts/browser-check.mjs"
     },
     "devDependencies": {
+        "@fontsource-variable/archivo": "^5.3.1",
+        "@types/node": "^24.19.5",
         "laravel-vite-plugin": "^3.1",
         "playwright": "^1.57.0",
         "typescript": "^5.9.0",
