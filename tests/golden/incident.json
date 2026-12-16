@@ -1,0 +1,338 @@
+{
+    "incident": {
+        "id": 1,
+        "title": "Checkout returns 502 errors: PHP-FPM pool exhausted",
+        "severity": "sev2",
+        "status": "resolved",
+        "affected_service": "Checkout on shop.example.com",
+        "summary": "Slow responses from the payment provider held every PHP-FPM worker on the shop web tier. Once pm.max_children was reached, nginx timed out waiting for FastCGI and returned 502 and 504 to checkout requests for 21 minutes.",
+        "customer_impact": "Some customers could not load checkout or complete payment between 14:00 and 14:21 UTC. Browsing and cart pages stayed available. No orders were charged twice.",
+        "timezone": "America/Chicago",
+        "started_at": "2026-11-12T14:00:00Z",
+        "detected_at": "2026-11-12T14:03:00Z",
+        "acknowledged_at": "2026-11-12T14:05:00Z",
+        "mitigated_at": "2026-11-12T14:21:00Z",
+        "resolved_at": "2026-11-12T14:50:00Z"
+    },
+    "evidence": [
+        {
+            "id": 1,
+            "occurred_at": "2026-11-12T14:00:00Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "Metrics",
+            "time_note": null,
+            "body": "Payment provider p95 latency rose from 0.3 s to 9.8 s."
+        },
+        {
+            "id": 14,
+            "occurred_at": "2026-11-12T14:01:58Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "access log",
+            "time_note": "pasted line 2, offset UTC-06:00 from log",
+            "body": "POST /?wc-ajax=checkout 504 in 60.001 s"
+        },
+        {
+            "id": 15,
+            "occurred_at": "2026-11-12T14:02:00Z",
+            "last_occurred_at": "2026-11-12T14:02:40Z",
+            "count": 3,
+            "visibility": "internal",
+            "source": "nginx error log",
+            "time_note": "pasted line 3, zone assumed America/Chicago",
+            "body": "upstream timed out (110: Connection timed out) while reading response header from upstream, client: [ip-1], server: shop.example.com, request: \"POST /?wc-ajax=checkout HTTP/2.0\", upstream: \"fastcgi://unix:/run/php/php8.3-fpm.sock:\", host: \"shop.example.com\""
+        },
+        {
+            "id": 16,
+            "occurred_at": "2026-11-12T14:02:04Z",
+            "last_occurred_at": "2026-11-12T14:02:40Z",
+            "count": 2,
+            "visibility": "internal",
+            "source": "access log",
+            "time_note": "pasted line 4, offset UTC-06:00 from log",
+            "body": "GET /checkout/ 502 in 10.002 s"
+        },
+        {
+            "id": 2,
+            "occurred_at": "2026-11-12T14:03:00Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "Uptime monitor",
+            "time_note": null,
+            "body": "Checkout probe failed 3 of 3 checks from 2 regions (HTTP 502 after 10 s). Page sent to on-call."
+        },
+        {
+            "id": 17,
+            "occurred_at": "2026-11-12T14:04:30Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "php-fpm log",
+            "time_note": "pasted line 8, zone assumed America/Chicago",
+            "body": "WARNING: [pool www] server reached pm.max_children setting (20), consider raising it"
+        },
+        {
+            "id": 3,
+            "occurred_at": "2026-11-12T14:05:00Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "On-call",
+            "time_note": null,
+            "body": "Page acknowledged. Incident opened as SEV2: checkout is the affected flow."
+        },
+        {
+            "id": 18,
+            "occurred_at": "2026-11-12T14:06:10Z",
+            "last_occurred_at": "2026-11-12T14:06:12Z",
+            "count": 3,
+            "visibility": "internal",
+            "source": "php-fpm slow log",
+            "time_note": "pasted lines 9-13, zone assumed America/Chicago",
+            "body": "Slow request in pool www: top frame curl_exec() /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php:88; script /var/www/html/index.php; 3 frames"
+        },
+        {
+            "id": 4,
+            "occurred_at": "2026-11-12T14:07:00Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "customer",
+            "source": "Status page",
+            "time_note": null,
+            "body": "Investigating: We are investigating problems with checkout on shop.example.com. Some customers cannot load checkout or complete payment."
+        },
+        {
+            "id": 5,
+            "occurred_at": "2026-11-12T14:07:45Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "Support ticket",
+            "time_note": null,
+            "body": "Customer wrote: \"<b>Pay now</b> spins forever\" and pasted [a link](https://example.invalid/cart). *Urgent*"
+        },
+        {
+            "id": 19,
+            "occurred_at": "2026-11-12T14:07:46Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "PHP error log",
+            "time_note": "pasted lines 21-25, zone UTC from log",
+            "body": "PHP Fatal error:  Uncaught GuzzleHttp\\Exception\\ConnectException: cURL error 28: Operation timed out after 30001 milliseconds with 0 bytes received in /var/www/html/wp-content/plugins/shop-payments/vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php:275; stack #0 /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php(88): GuzzleHttp\\Client->request() (+4 lines)"
+        },
+        {
+            "id": 6,
+            "occurred_at": "2026-11-12T14:08:30Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "MySQL processlist",
+            "time_note": null,
+            "body": "3 queries running, none waiting on locks; longest 0.4 s."
+        },
+        {
+            "id": 7,
+            "occurred_at": "2026-11-12T14:09:00Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "Metrics",
+            "time_note": null,
+            "body": "Active FPM workers 20/20 for 7 minutes; listen queue 112."
+        },
+        {
+            "id": 8,
+            "occurred_at": "2026-11-12T14:10:30Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "Deploy log",
+            "time_note": null,
+            "body": "Last deploy finished 2026-11-11 16:40 UTC. Nothing ran today."
+        },
+        {
+            "id": 9,
+            "occurred_at": "2026-11-12T14:12:00Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "customer",
+            "source": "Status page",
+            "time_note": null,
+            "body": "Identified: Slow responses from a payment provider are tying up our application. A fix is in progress."
+        },
+        {
+            "id": 20,
+            "occurred_at": "2026-11-12T14:14:02Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "nginx error log",
+            "time_note": "pasted line 26, zone assumed America/Chicago",
+            "body": "connect() to unix:/run/php/php8.3-fpm.sock failed (11: Resource temporarily unavailable) while connecting to upstream, client: [ip-3], server: shop.example.com, request: \"GET / HTTP/2.0\", upstream: \"fastcgi://unix:/run/php/php8.3-fpm.sock:\", host: \"shop.example.com\""
+        },
+        {
+            "id": 10,
+            "occurred_at": "2026-11-12T14:15:00Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "Change log",
+            "time_note": null,
+            "body": "Set payment HTTP timeout to 3 s and raised pm.max_children from 20 to 40 after a memory check (about 60 MB per worker on a 4 GB host)."
+        },
+        {
+            "id": 21,
+            "occurred_at": "2026-11-12T14:15:05Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "php-fpm log",
+            "time_note": "pasted line 27, zone assumed America/Chicago",
+            "body": "NOTICE: Reloading in progress ..."
+        },
+        {
+            "id": 22,
+            "occurred_at": "2026-11-12T14:15:05Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "php-fpm log",
+            "time_note": "pasted line 28, zone assumed America/Chicago",
+            "body": "NOTICE: using inherited socket fd=9, \"/run/php/php8.3-fpm.sock\""
+        },
+        {
+            "id": 11,
+            "occurred_at": "2026-11-12T14:21:00Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "internal",
+            "source": "Metrics",
+            "time_note": null,
+            "body": "502 rate back to 0. Active FPM workers 11/40."
+        },
+        {
+            "id": 12,
+            "occurred_at": "2026-11-12T14:22:00Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "customer",
+            "source": "Status page",
+            "time_note": null,
+            "body": "Monitoring: A fix has been applied for checkout. We are watching it closely to make sure it holds."
+        },
+        {
+            "id": 13,
+            "occurred_at": "2026-11-12T14:50:00Z",
+            "last_occurred_at": null,
+            "count": 1,
+            "visibility": "customer",
+            "source": "Status page",
+            "time_note": null,
+            "body": "Resolved: Checkout has worked normally since 14:21 UTC. We will publish a summary of what happened and what we are changing."
+        }
+    ],
+    "hypotheses": [
+        {
+            "id": 1,
+            "statement": "Database lock contention is slowing checkout queries.",
+            "disposition": "rejected",
+            "note": "Processlist shows no lock waits. The slow log points at outbound HTTP instead.",
+            "recorded_at": "2026-11-12T14:06:00Z",
+            "decided_at": "2026-11-12T14:09:00Z",
+            "evidence_ids": [
+                6
+            ]
+        },
+        {
+            "id": 2,
+            "statement": "Payment provider latency holds FPM workers until pm.max_children is reached.",
+            "disposition": "confirmed",
+            "note": "Slow log stacks end in curl_exec to the provider; the PHP fatal is a cURL timeout; recovery followed the 3 s timeout.",
+            "recorded_at": "2026-11-12T14:08:00Z",
+            "decided_at": "2026-11-12T14:21:00Z",
+            "evidence_ids": [
+                1,
+                11,
+                18,
+                19
+            ]
+        },
+        {
+            "id": 3,
+            "statement": "An OPcache reset during a deploy caused a cold-start spike.",
+            "disposition": "rejected",
+            "note": "No deploy ran today.",
+            "recorded_at": "2026-11-12T14:10:00Z",
+            "decided_at": "2026-11-12T14:11:00Z",
+            "evidence_ids": [
+                8
+            ]
+        }
+    ],
+    "factors": [
+        {
+            "id": 1,
+            "category": "trigger",
+            "description": "Payment provider API latency rose from 0.3 s to 9.8 s at p95 at 14:00 UTC."
+        },
+        {
+            "id": 2,
+            "category": "latent",
+            "description": "The payment client used a 30 s HTTP timeout, so each slow call held a PHP-FPM worker for up to 30 s."
+        },
+        {
+            "id": 3,
+            "category": "latent",
+            "description": "pm.max_children was 20 on a 4 GB host with memory for about 40 workers, leaving no headroom for a slow upstream."
+        },
+        {
+            "id": 4,
+            "category": "detection",
+            "description": "No alert watched PHP-FPM active workers or the listen queue. The first signal was an external probe 3 minutes after impact began."
+        },
+        {
+            "id": 5,
+            "category": "response",
+            "description": "The 502 runbook starts with database load, which took about 4 minutes before the slow log was read."
+        }
+    ],
+    "actions": [
+        {
+            "id": 1,
+            "title": "Set a 3 s connect and 5 s total timeout on payment API calls, with one retry",
+            "kind": "prevent",
+            "owner": "Payments plugin maintainers",
+            "due_on": "2026-11-19",
+            "done": true
+        },
+        {
+            "id": 2,
+            "title": "Alert when PHP-FPM active processes stay above 90% of pm.max_children for 2 minutes",
+            "kind": "detect",
+            "owner": "Platform on-call",
+            "due_on": "2026-11-20",
+            "done": false
+        },
+        {
+            "id": 3,
+            "title": "Put \"check the slow log for outbound HTTP\" first in the 502 runbook",
+            "kind": "process",
+            "owner": "Support leads",
+            "due_on": "2026-11-24",
+            "done": false
+        },
+        {
+            "id": 4,
+            "title": "Size pm.max_children from measured worker memory and record the headroom",
+            "kind": "mitigate",
+            "owner": "Platform team",
+            "due_on": "2026-11-26",
+            "done": false
+        }
+    ]
+}

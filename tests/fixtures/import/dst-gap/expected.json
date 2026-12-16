@@ -1,0 +1,84 @@
+{
+  "entries": [
+    {
+      "line": 1,
+      "line_end": 1,
+      "format": "php_fpm",
+      "source": "php-fpm log",
+      "level": "info",
+      "occurred_at": "2026-03-08T07:59:59Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "NOTICE: [pool www] child 77 started"
+    },
+    {
+      "line": 3,
+      "line_end": 3,
+      "format": "php_fpm",
+      "source": "php-fpm log",
+      "level": "info",
+      "occurred_at": "2026-03-08T08:00:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "NOTICE: [pool www] child 78 started"
+    },
+    {
+      "line": 2,
+      "line_end": 2,
+      "format": "php_fpm",
+      "source": "php-fpm log",
+      "level": "warn",
+      "occurred_at": "2026-03-08T08:30:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone",
+        "nonexistent_time"
+      ],
+      "body": "WARNING: [pool www] server reached pm.max_children setting (12), consider raising it"
+    }
+  ],
+  "unparsed": [],
+  "warnings": [
+    {
+      "code": "assumed_zone",
+      "line": 1,
+      "message": "3 lines had no time zone and were read as America/Chicago (first: line 1)."
+    },
+    {
+      "code": "nonexistent_time",
+      "line": 2,
+      "message": "Line 2: 2026-03-08 02:30:00 does not exist in America/Chicago (DST starts); moved forward to 2026-03-08T08:30:00Z."
+    }
+  ],
+  "stats": {
+    "lines": 3,
+    "records": 3,
+    "continuation": 0,
+    "skipped_success": 0,
+    "unparsed": 0,
+    "collapsed": 0,
+    "entries": 3,
+    "formats": {
+      "access": 0,
+      "nginx_error": 0,
+      "apache_error": 0,
+      "php_fpm": 3,
+      "fpm_slowlog": 0,
+      "php_error": 0,
+      "iso": 0
+    }
+  }
+}

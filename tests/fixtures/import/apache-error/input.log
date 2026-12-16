@@ -1,0 +1,4 @@
+[Thu Nov 12 14:02:01.123456 2026] [proxy_fcgi:error] [pid 3011:tid 140233] [client 203.0.113.9:51234] AH01071: Got error 'PHP message: PHP Fatal error:  Maximum execution time of 30 seconds exceeded in /var/www/html/wp-includes/Requests/src/Transport/Curl.php on line 488', referer: https://shop.example.com/checkout/
+[Thu Nov 12 14:02:03.004411 2026] [proxy_fcgi:error] [pid 3012:tid 140234] (70007)The timeout specified has expired: [client 198.51.100.23:40112] AH01075: Error dispatching request to : (polling)
+[Thu Nov 12 14:05:00 2026] [mpm_event:error] [pid 2900:tid 140001] AH00484: server reached MaxRequestWorkers setting, consider raising the MaxRequestWorkers setting
+[Thu Nov 12 14:05:10 2026] [error] [client 192.0.2.44] File does not exist: /var/www/html/favicon.ico

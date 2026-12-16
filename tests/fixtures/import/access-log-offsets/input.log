@@ -1,0 +1,7 @@
+203.0.113.9 - - [12/Nov/2026:08:01:58 -0600] "GET /product/blue-mug/ HTTP/2.0" 200 18322 "-" "Mozilla/5.0" 0.084
+203.0.113.9 - - [12/Nov/2026:08:02:00 -0600] "POST /?wc-ajax=checkout HTTP/2.0" 504 167 "https://shop.example.com/checkout/" "Mozilla/5.0" 60.001
+198.51.100.23 - - [12/Nov/2026:14:02:04 +0000] "GET /checkout/ HTTP/2.0" 502 157 "-" "Mozilla/5.0" 10.002
+198.51.100.23 - - [12/Nov/2026:14:02:05 +0000] "GET /checkout/?key=wc_order_SECRET123&order=55 HTTP/2.0" 502 157 "-" "Mozilla/5.0" 10.004
+192.0.2.44 - - [12/Nov/2026:08:02:30 -0600] "GET /wp-json/wc/store/v1/cart HTTP/2.0" 429 61 "-" "curl/8.5.0"
+192.0.2.44 - - [12/Nov/2026:08:02:31 -0600] "GET /robots.txt HTTP/2.0" 304 0 "-" "Googlebot"
+192.0.2.44 - - [12/Nov/2026:08:02:32 -0600] "\x16\x03\x01" 400 157 "-" "-"

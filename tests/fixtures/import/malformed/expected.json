@@ -1,0 +1,112 @@
+{
+  "entries": [
+    {
+      "line": 6,
+      "line_end": 6,
+      "format": "iso",
+      "source": "application log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:02:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "ERROR payment gateway timeout order=55"
+    },
+    {
+      "line": 7,
+      "line_end": 7,
+      "format": "iso",
+      "source": "application log",
+      "level": "info",
+      "occurred_at": "2026-11-12T14:02:01Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [
+        "truncated"
+      ],
+      "body": "INFO xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+    },
+    {
+      "line": 9,
+      "line_end": 9,
+      "format": "iso",
+      "source": "application log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:03:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "UTC",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "production.ERROR: cURL error 28 {\"exception\":\"[object] (GuzzleHttp\\\\Exception\\\\ConnectException(code: 0))\"}"
+    }
+  ],
+  "unparsed": [
+    {
+      "line": 1,
+      "text": "this is not a log line"
+    },
+    {
+      "line": 2,
+      "text": "2026/02/30 10:00:00 [error] 1#1: *1 impossible date"
+    },
+    {
+      "line": 4,
+      "text": "   indented orphan line"
+    },
+    {
+      "line": 5,
+      "text": "[31-Foo-2026 10:00:00] WARNING: [pool www] bad month"
+    },
+    {
+      "line": 8,
+      "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy..."
+    }
+  ],
+  "warnings": [
+    {
+      "code": "unparsed",
+      "line": 1,
+      "message": "3 lines matched no known format (first: line 1)."
+    },
+    {
+      "code": "invalid_date",
+      "line": 2,
+      "message": "Line 2: the date does not exist; line skipped."
+    },
+    {
+      "code": "line_too_long",
+      "line": 8,
+      "message": "Line 8: longer than 16384 characters; skipped."
+    },
+    {
+      "code": "assumed_zone",
+      "line": 9,
+      "message": "1 line had no time zone and were read as UTC (first: line 9)."
+    }
+  ],
+  "stats": {
+    "lines": 8,
+    "records": 3,
+    "continuation": 0,
+    "skipped_success": 0,
+    "unparsed": 5,
+    "collapsed": 0,
+    "entries": 3,
+    "formats": {
+      "access": 0,
+      "nginx_error": 0,
+      "apache_error": 0,
+      "php_fpm": 0,
+      "fpm_slowlog": 0,
+      "php_error": 0,
+      "iso": 3
+    }
+  }
+}

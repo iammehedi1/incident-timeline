@@ -1,0 +1,118 @@
+{
+  "entries": [
+    {
+      "line": 4,
+      "line_end": 4,
+      "format": "php_fpm",
+      "source": "php-fpm log",
+      "level": "warn",
+      "occurred_at": "2026-11-01T06:30:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone",
+        "ambiguous_time"
+      ],
+      "body": "WARNING: [pool www] server reached pm.max_children setting (20), consider raising it"
+    },
+    {
+      "line": 1,
+      "line_end": 1,
+      "format": "nginx_error",
+      "source": "nginx error log",
+      "level": "error",
+      "occurred_at": "2026-11-01T06:50:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone",
+        "ambiguous_time"
+      ],
+      "body": "upstream timed out (110: Connection timed out) while reading response header from upstream, client: [ip-1], server: shop.example.com, request: \"GET / HTTP/1.1\""
+    },
+    {
+      "line": 2,
+      "line_end": 2,
+      "format": "nginx_error",
+      "source": "nginx error log",
+      "level": "error",
+      "occurred_at": "2026-11-01T07:10:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone",
+        "ambiguous_time"
+      ],
+      "body": "upstream timed out (110: Connection timed out) while reading response header from upstream, client: [ip-1], server: shop.example.com, request: \"GET /cart/ HTTP/1.1\""
+    },
+    {
+      "line": 3,
+      "line_end": 3,
+      "format": "nginx_error",
+      "source": "nginx error log",
+      "level": "error",
+      "occurred_at": "2026-11-01T07:20:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone",
+        "ambiguous_time"
+      ],
+      "body": "upstream timed out (110: Connection timed out) while reading response header from upstream, client: [ip-1], server: shop.example.com, request: \"GET /shop/ HTTP/1.1\""
+    }
+  ],
+  "unparsed": [],
+  "warnings": [
+    {
+      "code": "ambiguous_time",
+      "line": 1,
+      "message": "Line 1: 2026-11-01 01:50:00 happens twice in America/Chicago (DST ends); chose 2026-11-01T06:50:00Z, the earlier occurrence."
+    },
+    {
+      "code": "assumed_zone",
+      "line": 1,
+      "message": "4 lines had no time zone and were read as America/Chicago (first: line 1)."
+    },
+    {
+      "code": "ambiguous_time",
+      "line": 2,
+      "message": "Line 2: 2026-11-01 01:10:00 happens twice in America/Chicago (DST ends); chose 2026-11-01T07:10:00Z, the later occurrence, which keeps the log in order."
+    },
+    {
+      "code": "ambiguous_time",
+      "line": 3,
+      "message": "Line 3: 2026-11-01 01:20:00 happens twice in America/Chicago (DST ends); chose 2026-11-01T07:20:00Z, the later occurrence, which keeps the log in order."
+    },
+    {
+      "code": "ambiguous_time",
+      "line": 4,
+      "message": "Line 4: 2026-11-01 01:30:00 happens twice in America/Chicago (DST ends); chose 2026-11-01T06:30:00Z, the earlier occurrence."
+    }
+  ],
+  "stats": {
+    "lines": 4,
+    "records": 4,
+    "continuation": 0,
+    "skipped_success": 0,
+    "unparsed": 0,
+    "collapsed": 0,
+    "entries": 4,
+    "formats": {
+      "access": 0,
+      "nginx_error": 3,
+      "apache_error": 0,
+      "php_fpm": 1,
+      "fpm_slowlog": 0,
+      "php_error": 0,
+      "iso": 0
+    }
+  }
+}

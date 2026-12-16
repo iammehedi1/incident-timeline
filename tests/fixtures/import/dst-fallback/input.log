@@ -1,0 +1,4 @@
+2026/11/01 01:50:00 [error] 900#900: *1 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 192.0.2.10, server: shop.example.com, request: "GET / HTTP/1.1"
+2026/11/01 01:10:00 [error] 900#900: *2 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 192.0.2.10, server: shop.example.com, request: "GET /cart/ HTTP/1.1"
+2026/11/01 01:20:00 [error] 900#900: *3 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 192.0.2.10, server: shop.example.com, request: "GET /shop/ HTTP/1.1"
+[01-Nov-2026 01:30:00] WARNING: [pool www] server reached pm.max_children setting (20), consider raising it

@@ -1,0 +1,95 @@
+{
+  "entries": [
+    {
+      "line": 1,
+      "line_end": 1,
+      "format": "php_error",
+      "source": "PHP error log",
+      "level": "warn",
+      "occurred_at": "2026-11-12T14:07:45Z",
+      "last_occurred_at": "2026-11-12T14:08:00Z",
+      "count": 2,
+      "time_basis": "zone_label",
+      "zone": "UTC",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "PHP Warning:  Undefined array key \"billing_phone\" in /var/www/html/wp-content/plugins/shop-payments/src/Checkout.php on line 77"
+    },
+    {
+      "line": 2,
+      "line_end": 7,
+      "format": "php_error",
+      "source": "PHP error log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:07:46Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "zone_label",
+      "zone": "UTC",
+      "notes": [],
+      "body": "PHP Fatal error:  Uncaught GuzzleHttp\\Exception\\ConnectException: cURL error 28: Operation timed out after 30001 milliseconds with 0 bytes received in /var/www/html/wp-content/plugins/shop-payments/vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php:275; stack #0 /var/www/html/wp-content/plugins/shop-payments/vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php(205): GuzzleHttp\\Handler\\CurlFactory::createRejection() (+5 lines)"
+    },
+    {
+      "line": 8,
+      "line_end": 8,
+      "format": "php_error",
+      "source": "PHP error log",
+      "level": "warn",
+      "occurred_at": "2026-11-12T14:07:50Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "zone_label",
+      "zone": "America/Chicago",
+      "notes": [],
+      "body": "PHP Deprecated:  Creation of dynamic property Shop_Payments::$client is deprecated in /var/www/html/wp-content/plugins/shop-payments/shop-payments.php on line 31"
+    },
+    {
+      "line": 9,
+      "line_end": 9,
+      "format": "php_error",
+      "source": "PHP error log",
+      "level": "info",
+      "occurred_at": "2026-11-12T14:07:51Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "UTC",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "PHP Notice:  Function wp_enqueue_script was called incorrectly. Scripts and styles should not be registered or enqueued until the wp_enqueue_scripts hook."
+    }
+  ],
+  "unparsed": [],
+  "warnings": [
+    {
+      "code": "ambiguous_zone",
+      "line": 9,
+      "message": "Line 9: \"CST\" is a zone abbreviation that can mean more than one zone; read as UTC."
+    },
+    {
+      "code": "assumed_zone",
+      "line": 9,
+      "message": "2 lines had no time zone and were read as UTC (first: line 9)."
+    }
+  ],
+  "stats": {
+    "lines": 10,
+    "records": 5,
+    "continuation": 5,
+    "skipped_success": 0,
+    "unparsed": 0,
+    "collapsed": 1,
+    "entries": 4,
+    "formats": {
+      "access": 0,
+      "nginx_error": 0,
+      "apache_error": 0,
+      "php_fpm": 0,
+      "fpm_slowlog": 0,
+      "php_error": 5,
+      "iso": 0
+    }
+  }
+}

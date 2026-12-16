@@ -1,0 +1,18 @@
+{
+    "investigating": {
+        "title": "Investigating: Checkout returns 502 errors: PHP-FPM pool exhausted",
+        "body": "We are investigating problems with Checkout on shop.example.com. Some customers could not load checkout or complete payment between 14:00 and 14:21 UTC. Browsing and cart pages stayed available. No orders were charged twice. Next update by 2026-11-12 15:07 UTC (09:07 America/Chicago)."
+    },
+    "identified": {
+        "title": "Identified: Checkout returns 502 errors: PHP-FPM pool exhausted",
+        "body": "We have identified the cause of the problems with Checkout on shop.example.com and are working on a fix. Some customers could not load checkout or complete payment between 14:00 and 14:21 UTC. Browsing and cart pages stayed available. No orders were charged twice. Next update by 2026-11-12 15:07 UTC (09:07 America/Chicago)."
+    },
+    "monitoring": {
+        "title": "Monitoring: Checkout returns 502 errors: PHP-FPM pool exhausted",
+        "body": "A fix has been applied for Checkout on shop.example.com. We are watching it closely to make sure it holds. Next update by 2026-11-12 15:07 UTC (09:07 America/Chicago)."
+    },
+    "resolved": {
+        "title": "Resolved: Checkout returns 502 errors: PHP-FPM pool exhausted",
+        "body": "This incident is resolved. Checkout on shop.example.com has worked normally since 2026-11-12 14:21 UTC (08:21 America/Chicago). We will publish a summary of what happened and what we are changing."
+    }
+}

@@ -1,0 +1,4 @@
+2026-11-12T14:02:00+00:00 warning login failed for alice@example.com from 203.0.113.9 via 2001:db8::7334
+2026-11-12T14:02:05+00:00 warning login failed for bob.smith@example.org from 198.51.100.23 via 2001:db8:85a3:0:0:8a2e:370:7334
+2026-11-12T14:02:10+00:00 notice GET /wp-login.php?redirect_to=%2F&session_token=abc123&lang=en from 203.0.113.9 (fe80::1 and ::1 are loopback-ish; Class::method stays)
+2026-11-12 08:02:15-06:00 info reset link sent: /my-account/lost-password/?key=Zx81qQ&login=alice took 08:02:15 at 192.0.2.1

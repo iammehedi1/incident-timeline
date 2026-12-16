@@ -1,0 +1,29 @@
+198.51.100.23 - - [12/Nov/2026:08:01:12 -0600] "GET /checkout/ HTTP/2.0" 200 24410 "-" "Mozilla/5.0" 0.412
+203.0.113.9 - - [12/Nov/2026:08:01:58 -0600] "POST /?wc-ajax=checkout HTTP/2.0" 504 167 "https://shop.example.com/checkout/" "Mozilla/5.0" 60.001
+2026/11/12 08:02:00 [error] 2211#2211: *8812 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 203.0.113.9, server: shop.example.com, request: "POST /?wc-ajax=checkout HTTP/2.0", upstream: "fastcgi://unix:/run/php/php8.3-fpm.sock:", host: "shop.example.com"
+198.51.100.23 - - [12/Nov/2026:08:02:04 -0600] "GET /checkout/ HTTP/2.0" 502 157 "-" "Mozilla/5.0" 10.002
+2026/11/12 08:02:04 [error] 2211#2211: *8820 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 198.51.100.23, server: shop.example.com, request: "GET /checkout/ HTTP/2.0", upstream: "fastcgi://unix:/run/php/php8.3-fpm.sock:", host: "shop.example.com"
+198.51.100.23 - - [12/Nov/2026:08:02:40 -0600] "GET /checkout/ HTTP/2.0" 502 157 "-" "Mozilla/5.0" 10.001
+2026/11/12 08:02:40 [error] 2212#2212: *8851 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 198.51.100.23, server: shop.example.com, request: "GET /checkout/ HTTP/2.0", upstream: "fastcgi://unix:/run/php/php8.3-fpm.sock:", host: "shop.example.com"
+[12-Nov-2026 08:04:30] WARNING: [pool www] server reached pm.max_children setting (20), consider raising it
+[12-Nov-2026 08:06:10]  [pool www] pid 4242
+script_filename = /var/www/html/index.php
+[0x00007f2a1c0a1e40] curl_exec() /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php:88
+[0x00007f2a1c0a1d90] request() /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php:41
+[0x00007f2a1c0a1ce0] authorize() /var/www/html/wp-content/plugins/shop-payments/src/Checkout.php:120
+[12-Nov-2026 08:06:11]  [pool www] pid 4250
+script_filename = /var/www/html/index.php
+[0x00007f2a1c0b2e40] curl_exec() /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php:88
+[0x00007f2a1c0b2d90] request() /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php:41
+[12-Nov-2026 08:06:12]  [pool www] pid 4251
+script_filename = /var/www/html/index.php
+[0x00007f2a1c0c2e40] curl_exec() /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php:88
+[12-Nov-2026 14:07:46 UTC] PHP Fatal error:  Uncaught GuzzleHttp\Exception\ConnectException: cURL error 28: Operation timed out after 30001 milliseconds with 0 bytes received in /var/www/html/wp-content/plugins/shop-payments/vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php:275
+Stack trace:
+#0 /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php(88): GuzzleHttp\Client->request()
+#1 {main}
+  thrown in /var/www/html/wp-content/plugins/shop-payments/vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php on line 275
+2026/11/12 08:14:02 [crit] 2213#2213: *9411 connect() to unix:/run/php/php8.3-fpm.sock failed (11: Resource temporarily unavailable) while connecting to upstream, client: 192.0.2.44, server: shop.example.com, request: "GET / HTTP/2.0", upstream: "fastcgi://unix:/run/php/php8.3-fpm.sock:", host: "shop.example.com"
+[12-Nov-2026 08:15:05] NOTICE: Reloading in progress ...
+[12-Nov-2026 08:15:05] NOTICE: using inherited socket fd=9, "/run/php/php8.3-fpm.sock"
+203.0.113.9 - - [12/Nov/2026:08:16:40 -0600] "POST /?wc-ajax=checkout HTTP/2.0" 200 902 "https://shop.example.com/checkout/" "Mozilla/5.0" 1.204

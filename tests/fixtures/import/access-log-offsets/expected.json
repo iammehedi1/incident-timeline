@@ -1,0 +1,100 @@
+{
+  "entries": [
+    {
+      "line": 2,
+      "line_end": 2,
+      "format": "access",
+      "source": "access log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:02:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "-06:00",
+      "notes": [],
+      "body": "POST /?wc-ajax=checkout 504 in 60.001 s"
+    },
+    {
+      "line": 3,
+      "line_end": 3,
+      "format": "access",
+      "source": "access log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:02:04Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "GET /checkout/ 502 in 10.002 s"
+    },
+    {
+      "line": 4,
+      "line_end": 4,
+      "format": "access",
+      "source": "access log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:02:05Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "GET /checkout/?key=[redacted]&order=55 502 in 10.004 s"
+    },
+    {
+      "line": 5,
+      "line_end": 5,
+      "format": "access",
+      "source": "access log",
+      "level": "warn",
+      "occurred_at": "2026-11-12T14:02:30Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "-06:00",
+      "notes": [],
+      "body": "GET /wp-json/wc/store/v1/cart 429"
+    },
+    {
+      "line": 7,
+      "line_end": 7,
+      "format": "access",
+      "source": "access log",
+      "level": "warn",
+      "occurred_at": "2026-11-12T14:02:32Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "-06:00",
+      "notes": [],
+      "body": "\"\\x16\\x03\\x01\" 400"
+    }
+  ],
+  "unparsed": [],
+  "warnings": [
+    {
+      "code": "zone_mismatch",
+      "line": 1,
+      "message": "Line 1: the log says UTC-06:00, but UTC was UTC+00:00 at that time. Check the zone used for lines without one."
+    }
+  ],
+  "stats": {
+    "lines": 7,
+    "records": 7,
+    "continuation": 0,
+    "skipped_success": 2,
+    "unparsed": 0,
+    "collapsed": 0,
+    "entries": 5,
+    "formats": {
+      "access": 7,
+      "nginx_error": 0,
+      "apache_error": 0,
+      "php_fpm": 0,
+      "fpm_slowlog": 0,
+      "php_error": 0,
+      "iso": 0
+    }
+  }
+}

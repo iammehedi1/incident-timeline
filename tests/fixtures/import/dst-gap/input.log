@@ -1,0 +1,3 @@
+[08-Mar-2026 01:59:59] NOTICE: [pool www] child 77 started
+[08-Mar-2026 02:30:00] WARNING: [pool www] server reached pm.max_children setting (12), consider raising it
+[08-Mar-2026 03:00:00] NOTICE: [pool www] child 78 started

@@ -1,0 +1,168 @@
+{
+  "entries": [
+    {
+      "line": 2,
+      "line_end": 2,
+      "format": "access",
+      "source": "access log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:01:58Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "-06:00",
+      "notes": [],
+      "body": "POST /?wc-ajax=checkout 504 in 60.001 s"
+    },
+    {
+      "line": 3,
+      "line_end": 3,
+      "format": "nginx_error",
+      "source": "nginx error log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:02:00Z",
+      "last_occurred_at": "2026-11-12T14:02:40Z",
+      "count": 3,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "upstream timed out (110: Connection timed out) while reading response header from upstream, client: [ip-1], server: shop.example.com, request: \"POST /?wc-ajax=checkout HTTP/2.0\", upstream: \"fastcgi://unix:/run/php/php8.3-fpm.sock:\", host: \"shop.example.com\""
+    },
+    {
+      "line": 4,
+      "line_end": 4,
+      "format": "access",
+      "source": "access log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:02:04Z",
+      "last_occurred_at": "2026-11-12T14:02:40Z",
+      "count": 2,
+      "time_basis": "offset",
+      "zone": "-06:00",
+      "notes": [],
+      "body": "GET /checkout/ 502 in 10.002 s"
+    },
+    {
+      "line": 8,
+      "line_end": 8,
+      "format": "php_fpm",
+      "source": "php-fpm log",
+      "level": "warn",
+      "occurred_at": "2026-11-12T14:04:30Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "WARNING: [pool www] server reached pm.max_children setting (20), consider raising it"
+    },
+    {
+      "line": 9,
+      "line_end": 13,
+      "format": "fpm_slowlog",
+      "source": "php-fpm slow log",
+      "level": "warn",
+      "occurred_at": "2026-11-12T14:06:10Z",
+      "last_occurred_at": "2026-11-12T14:06:12Z",
+      "count": 3,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "Slow request in pool www: top frame curl_exec() /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php:88; script /var/www/html/index.php; 3 frames"
+    },
+    {
+      "line": 21,
+      "line_end": 25,
+      "format": "php_error",
+      "source": "PHP error log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:07:46Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "zone_label",
+      "zone": "UTC",
+      "notes": [],
+      "body": "PHP Fatal error:  Uncaught GuzzleHttp\\Exception\\ConnectException: cURL error 28: Operation timed out after 30001 milliseconds with 0 bytes received in /var/www/html/wp-content/plugins/shop-payments/vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php:275; stack #0 /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php(88): GuzzleHttp\\Client->request() (+4 lines)"
+    },
+    {
+      "line": 26,
+      "line_end": 26,
+      "format": "nginx_error",
+      "source": "nginx error log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:14:02Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "connect() to unix:/run/php/php8.3-fpm.sock failed (11: Resource temporarily unavailable) while connecting to upstream, client: [ip-3], server: shop.example.com, request: \"GET / HTTP/2.0\", upstream: \"fastcgi://unix:/run/php/php8.3-fpm.sock:\", host: \"shop.example.com\""
+    },
+    {
+      "line": 27,
+      "line_end": 27,
+      "format": "php_fpm",
+      "source": "php-fpm log",
+      "level": "info",
+      "occurred_at": "2026-11-12T14:15:05Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "NOTICE: Reloading in progress ..."
+    },
+    {
+      "line": 28,
+      "line_end": 28,
+      "format": "php_fpm",
+      "source": "php-fpm log",
+      "level": "info",
+      "occurred_at": "2026-11-12T14:15:05Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "America/Chicago",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "NOTICE: using inherited socket fd=9, \"/run/php/php8.3-fpm.sock\""
+    }
+  ],
+  "unparsed": [],
+  "warnings": [
+    {
+      "code": "assumed_zone",
+      "line": 3,
+      "message": "10 lines had no time zone and were read as America/Chicago (first: line 3)."
+    }
+  ],
+  "stats": {
+    "lines": 29,
+    "records": 16,
+    "continuation": 13,
+    "skipped_success": 2,
+    "unparsed": 0,
+    "collapsed": 5,
+    "entries": 9,
+    "formats": {
+      "access": 5,
+      "nginx_error": 4,
+      "apache_error": 0,
+      "php_fpm": 3,
+      "fpm_slowlog": 3,
+      "php_error": 1,
+      "iso": 0
+    }
+  }
+}

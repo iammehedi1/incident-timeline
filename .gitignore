@@ -30,3 +30,4 @@ Thumbs.db
 /dist-pages
 /test-results
 /database/*.sqlite
+!/tests/fixtures/import/*/input.log

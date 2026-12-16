@@ -1,0 +1,10 @@
+[12-Nov-2026 14:07:45 UTC] PHP Warning:  Undefined array key "billing_phone" in /var/www/html/wp-content/plugins/shop-payments/src/Checkout.php on line 77
+[12-Nov-2026 14:07:46 UTC] PHP Fatal error:  Uncaught GuzzleHttp\Exception\ConnectException: cURL error 28: Operation timed out after 30001 milliseconds with 0 bytes received in /var/www/html/wp-content/plugins/shop-payments/vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php:275
+Stack trace:
+#0 /var/www/html/wp-content/plugins/shop-payments/vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php(205): GuzzleHttp\Handler\CurlFactory::createRejection()
+#1 /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php(88): GuzzleHttp\Client->request()
+#2 {main}
+  thrown in /var/www/html/wp-content/plugins/shop-payments/vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php on line 275
+[12-Nov-2026 08:07:50 America/Chicago] PHP Deprecated:  Creation of dynamic property Shop_Payments::$client is deprecated in /var/www/html/wp-content/plugins/shop-payments/shop-payments.php on line 31
+[12-Nov-2026 14:07:51 CST] PHP Notice:  Function wp_enqueue_script was called incorrectly. Scripts and styles should not be registered or enqueued until the wp_enqueue_scripts hook.
+[12-Nov-2026 14:08:00] PHP Warning:  Undefined array key "billing_phone" in /var/www/html/wp-content/plugins/shop-payments/src/Checkout.php on line 77

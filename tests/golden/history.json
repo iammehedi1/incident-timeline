@@ -1,0 +1,116 @@
+{
+    "incidents": [
+        {
+            "id": 2,
+            "title": "wp-cron backlog delayed order emails by 40 minutes",
+            "severity": "sev3",
+            "status": "resolved",
+            "affected_service": "Order confirmation emails",
+            "summary": "Synthetic history entry for response metrics.",
+            "customer_impact": "Synthetic history entry.",
+            "timezone": "UTC",
+            "started_at": "2026-09-03T09:10:00Z",
+            "detected_at": "2026-09-03T09:52:00Z",
+            "acknowledged_at": "2026-09-03T09:58:00Z",
+            "mitigated_at": "2026-09-03T10:20:00Z",
+            "resolved_at": "2026-09-03T10:45:00Z"
+        },
+        {
+            "id": 3,
+            "title": "Redis object cache evictions caused wp-admin timeouts",
+            "severity": "sev2",
+            "status": "resolved",
+            "affected_service": "wp-admin on shop.example.com",
+            "summary": "Synthetic history entry for response metrics.",
+            "customer_impact": "Synthetic history entry.",
+            "timezone": "UTC",
+            "started_at": "2026-09-21T16:30:00Z",
+            "detected_at": "2026-09-21T16:34:00Z",
+            "acknowledged_at": "2026-09-21T16:41:00Z",
+            "mitigated_at": "2026-09-21T17:05:00Z",
+            "resolved_at": "2026-09-21T17:40:00Z"
+        },
+        {
+            "id": 4,
+            "title": "Expired TLS certificate on a custom domain",
+            "severity": "sev2",
+            "status": "resolved",
+            "affected_service": "HTTPS on www.example.org",
+            "summary": "Synthetic history entry for response metrics.",
+            "customer_impact": "Synthetic history entry.",
+            "timezone": "UTC",
+            "started_at": "2026-10-02T00:00:00Z",
+            "detected_at": "2026-10-02T06:15:00Z",
+            "acknowledged_at": "2026-10-02T06:22:00Z",
+            "mitigated_at": "2026-10-02T06:48:00Z",
+            "resolved_at": "2026-10-02T07:10:00Z"
+        },
+        {
+            "id": 5,
+            "title": "Autoloaded options grew to 12 MB and tripled TTFB",
+            "severity": "sev3",
+            "status": "resolved",
+            "affected_service": "All pages on blog.example.net",
+            "summary": "Synthetic history entry for response metrics.",
+            "customer_impact": "Synthetic history entry.",
+            "timezone": "UTC",
+            "started_at": "2026-10-17T11:00:00Z",
+            "detected_at": "2026-10-17T13:30:00Z",
+            "acknowledged_at": "2026-10-17T13:44:00Z",
+            "mitigated_at": "2026-10-17T14:20:00Z",
+            "resolved_at": "2026-10-17T15:05:00Z"
+        },
+        {
+            "id": 6,
+            "title": "Edge WAF rule blocked Store API checkout requests",
+            "severity": "sev1",
+            "status": "resolved",
+            "affected_service": "Checkout on shop.example.com",
+            "summary": "Synthetic history entry for response metrics.",
+            "customer_impact": "Synthetic history entry.",
+            "timezone": "UTC",
+            "started_at": "2026-11-04T19:12:00Z",
+            "detected_at": "2026-11-04T19:15:00Z",
+            "acknowledged_at": "2026-11-04T19:17:00Z",
+            "mitigated_at": "2026-11-04T19:29:00Z",
+            "resolved_at": "2026-11-04T20:00:00Z"
+        },
+        {
+            "id": 1,
+            "title": "Checkout returns 502 errors: PHP-FPM pool exhausted",
+            "severity": "sev2",
+            "status": "resolved",
+            "affected_service": "Checkout on shop.example.com",
+            "summary": "Slow responses from the payment provider held every PHP-FPM worker on the shop web tier. Once pm.max_children was reached, nginx timed out waiting for FastCGI and returned 502 and 504 to checkout requests for 21 minutes.",
+            "customer_impact": "Some customers could not load checkout or complete payment between 14:00 and 14:21 UTC. Browsing and cart pages stayed available. No orders were charged twice.",
+            "timezone": "America/Chicago",
+            "started_at": "2026-11-12T14:00:00Z",
+            "detected_at": "2026-11-12T14:03:00Z",
+            "acknowledged_at": "2026-11-12T14:05:00Z",
+            "mitigated_at": "2026-11-12T14:21:00Z",
+            "resolved_at": "2026-11-12T14:50:00Z"
+        }
+    ],
+    "portfolio": {
+        "ttd": {
+            "n": 6,
+            "mean": 5770,
+            "median": 1380
+        },
+        "tta": {
+            "n": 6,
+            "mean": 380,
+            "median": 390
+        },
+        "ttm": {
+            "n": 6,
+            "mean": 7510,
+            "median": 3150
+        },
+        "ttr": {
+            "n": 6,
+            "mean": 9380,
+            "median": 4950
+        }
+    }
+}

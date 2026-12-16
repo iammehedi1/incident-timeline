@@ -1,0 +1,86 @@
+{
+  "entries": [
+    {
+      "line": 1,
+      "line_end": 1,
+      "format": "iso",
+      "source": "application log",
+      "level": "warn",
+      "occurred_at": "2026-11-12T14:02:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "warning login failed for [email] from [ip-1] via [ip-2]"
+    },
+    {
+      "line": 2,
+      "line_end": 2,
+      "format": "iso",
+      "source": "application log",
+      "level": "warn",
+      "occurred_at": "2026-11-12T14:02:05Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "warning login failed for [email] from [ip-3] via [ip-4]"
+    },
+    {
+      "line": 3,
+      "line_end": 3,
+      "format": "iso",
+      "source": "application log",
+      "level": "info",
+      "occurred_at": "2026-11-12T14:02:10Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "notice GET /wp-login.php?redirect_to=%2F&session_token=[redacted]&lang=en from [ip-1] ([ip-5] and [ip-6] are loopback-ish; Class::method stays)"
+    },
+    {
+      "line": 4,
+      "line_end": 4,
+      "format": "iso",
+      "source": "application log",
+      "level": "info",
+      "occurred_at": "2026-11-12T14:02:15Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "-06:00",
+      "notes": [],
+      "body": "info reset link sent: /my-account/lost-password/?key=[redacted]&login=alice took 08:02:15 at [ip-7]"
+    }
+  ],
+  "unparsed": [],
+  "warnings": [
+    {
+      "code": "zone_mismatch",
+      "line": 4,
+      "message": "Line 4: the log says UTC-06:00, but UTC was UTC+00:00 at that time. Check the zone used for lines without one."
+    }
+  ],
+  "stats": {
+    "lines": 4,
+    "records": 4,
+    "continuation": 0,
+    "skipped_success": 0,
+    "unparsed": 0,
+    "collapsed": 0,
+    "entries": 4,
+    "formats": {
+      "access": 0,
+      "nginx_error": 0,
+      "apache_error": 0,
+      "php_fpm": 0,
+      "fpm_slowlog": 0,
+      "php_error": 0,
+      "iso": 4
+    }
+  }
+}

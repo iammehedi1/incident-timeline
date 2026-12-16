@@ -1,0 +1,94 @@
+{
+  "entries": [
+    {
+      "line": 1,
+      "line_end": 1,
+      "format": "apache_error",
+      "source": "Apache error log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:02:01Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "UTC",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "[proxy_fcgi:error] AH01071: Got error 'PHP message: PHP Fatal error:  Maximum execution time of 30 seconds exceeded in /var/www/html/wp-includes/Requests/src/Transport/Curl.php on line 488', referer: https://shop.example.com/checkout/"
+    },
+    {
+      "line": 2,
+      "line_end": 2,
+      "format": "apache_error",
+      "source": "Apache error log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:02:03Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "UTC",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "[proxy_fcgi:error] (70007)The timeout specified has expired: [client [ip-1]:40112] AH01075: Error dispatching request to : (polling)"
+    },
+    {
+      "line": 3,
+      "line_end": 3,
+      "format": "apache_error",
+      "source": "Apache error log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:05:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "UTC",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "[mpm_event:error] AH00484: server reached MaxRequestWorkers setting, consider raising the MaxRequestWorkers setting"
+    },
+    {
+      "line": 4,
+      "line_end": 4,
+      "format": "apache_error",
+      "source": "Apache error log",
+      "level": "error",
+      "occurred_at": "2026-11-12T14:05:10Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "UTC",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "[error] File does not exist: /var/www/html/favicon.ico"
+    }
+  ],
+  "unparsed": [],
+  "warnings": [
+    {
+      "code": "assumed_zone",
+      "line": 1,
+      "message": "4 lines had no time zone and were read as UTC (first: line 1)."
+    }
+  ],
+  "stats": {
+    "lines": 4,
+    "records": 4,
+    "continuation": 0,
+    "skipped_success": 0,
+    "unparsed": 0,
+    "collapsed": 0,
+    "entries": 4,
+    "formats": {
+      "access": 0,
+      "nginx_error": 0,
+      "apache_error": 4,
+      "php_fpm": 0,
+      "fpm_slowlog": 0,
+      "php_error": 0,
+      "iso": 0
+    }
+  }
+}

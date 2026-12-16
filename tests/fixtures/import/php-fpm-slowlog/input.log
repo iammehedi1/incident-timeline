@@ -1,0 +1,20 @@
+[12-Nov-2026 08:04:30] WARNING: [pool www] server reached pm.max_children setting (20), consider raising it
+[12-Nov-2026 08:04:31] WARNING: [pool www] seems busy (you may need to increase pm.start_servers, or pm.min/max_spare_servers), spawning 8 children, there are 0 idle, and 20 total children
+
+[12-Nov-2026 08:06:10]  [pool www] pid 4242
+script_filename = /var/www/html/index.php
+[0x00007f2a1c0a1e40] curl_exec() /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php:88
+[0x00007f2a1c0a1d90] request() /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php:41
+[0x00007f2a1c0a1ce0] authorize() /var/www/html/wp-content/plugins/shop-payments/src/Checkout.php:120
+[0x00007f2a1c0a1c30] process_payment() /var/www/html/wp-content/plugins/woocommerce/includes/class-wc-checkout.php:1021
+
+[12-Nov-2026 08:06:11]  [pool www] pid 4250
+script_filename = /var/www/html/index.php
+[0x00007f2a1c0b2e40] curl_exec() /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php:88
+[0x00007f2a1c0b2d90] request() /var/www/html/wp-content/plugins/shop-payments/src/Gateway.php:41
+
+[12-Nov-2026 08:06:14]  [pool www] pid 4261
+script_filename = /var/www/html/wp-cron.php
+[0x00007f2a1c0c3e40] mysqli_query() /var/www/html/wp-includes/class-wpdb.php:2351
+[0x00007f2a1c0c3d90] _do_query() /var/www/html/wp-includes/class-wpdb.php:2265
+[12-Nov-2026 08:15:02] NOTICE: [pool www] child 4242 exited with code 0 after 1204.112310 seconds from start
