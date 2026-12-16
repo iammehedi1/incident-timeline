@@ -101,9 +101,10 @@ PagerDuty, incident.io, FireHydrant and Statuspage are better for teams: paging,
 
 ## Related tools
 
-- [edge-log-triage](https://github.com/iammehedi1/edge-log-triage): triage edge and access logs before an incident record exists.
-- [slowlog-lens](https://github.com/iammehedi1/slowlog-lens): read php-fpm slow logs as flame graphs.
-- [wp-incident-lab](https://github.com/iammehedi1/wp-incident-lab): reproduce WordPress hosting incidents locally.
+- [edge-log-triage](https://github.com/iammehedi1/edge-log-triage): Turns nginx, Apache and Cloudflare logs into WordPress findings and rules; use it to triage access log evidence before building the timeline.
+- [slowlog-lens](https://github.com/iammehedi1/slowlog-lens): WordPress-aware PHP-FPM slowlog analyzer; use it when FPM slowlog entries in the timeline need plugin attribution and flame graphs.
+- [wp-incident-lab](https://github.com/iammehedi1/wp-incident-lab): Docker lab that reproduces WordPress incidents with collected evidence; use it to practice a timeline from the same logs or compare real evidence with a controlled run.
+- [wp-hosting-doctor](https://github.com/iammehedi1/wp-hosting-doctor): Read-only WP-CLI checks for PHP, autoload, cron and Action Scheduler; use it to capture hosting state for the postmortem.
 
 ## License
 
