@@ -46,4 +46,14 @@ class TimeTest extends TestCase
         $this->assertFalse(Time::isZone('Mars/Olympus'));
         $this->assertTrue(Time::isZone('America/Argentina/Buenos_Aires'));
     }
+
+    public function test_years_before_100_round_trip(): void
+    {
+        $t = (new \DateTimeImmutable('0099-01-01T00:00:00Z'))->getTimestamp();
+        $this->assertSame('0099-01-01T00:00:00Z', Time::toIso($t));
+        $this->assertSame([$t], Time::resolveWall(['y' => 99, 'mo' => 1, 'd' => 1, 'h' => 0, 'mi' => 0, 's' => 0], 'UTC')['candidates']);
+        $this->assertSame('0099-01-01 00:00:00', Time::zoned(Time::toIso($t), 'UTC')['wall']);
+        $this->assertSame($t, Time::utcTimestamp(['y' => 99, 'mo' => 1, 'd' => 1, 'h' => 0, 'mi' => 0, 's' => 0]));
+        $this->assertSame('0099-01-01 00:00:00', Time::wallString(['y' => 99, 'mo' => 1, 'd' => 1, 'h' => 0, 'mi' => 0, 's' => 0]));
+    }
 }

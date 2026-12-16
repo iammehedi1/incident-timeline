@@ -184,9 +184,10 @@ function renderImport(res: ImportResult, ms: number) {
       h('div', { class: 'actions', style: 'margin-top:1rem' }, commit, h('span', { class: 'hint' }, 'Imported entries are internal until you share them.')),
     );
   }
-  if (res.unparsed.length) {
+  if (s.unparsed) {
+    const more = res.unparsed.length < s.unparsed ? ` (showing first ${res.unparsed.length})` : '';
     out.push(h('details', { style: 'margin-top:1rem' },
-      h('summary', {}, `${res.unparsed.length} unparsed line${res.unparsed.length === 1 ? '' : 's'}`),
+      h('summary', {}, `${s.unparsed} unparsed line${s.unparsed === 1 ? '' : 's'}${more}`),
       h('pre', { class: 'unparsed', tabindex: '0' }, res.unparsed.map((u) => `${String(u.line).padStart(5)}  ${u.text}`).join('\n'))));
   }
   $('import-result').replaceChildren(...out);
@@ -310,7 +311,7 @@ function renderStatus() {
   const i = snap.incident;
   $('cadence').replaceChildren(
     h('li', {}, c.target_minutes === null ? `${SEVERITIES[i.severity].label}: no customer updates required.` : `${SEVERITIES[i.severity].label}: at least every ${c.target_minutes} minutes until resolved.`),
-    h('li', {}, `${c.updates} customer-visible update${c.updates === 1 ? '' : 's'}${c.first_update_seconds === null ? '' : `; the first came ${formatDuration(c.first_update_seconds)} after detection`}.`),
+    h('li', {}, `${c.updates} customer-visible update${c.updates === 1 ? '' : 's'}${c.first_update_seconds === null ? '' : `; the first came ${formatDuration(c.first_update_seconds)} after ${snap.incident.detected_at ? 'detection' : 'impact start'}`}.`),
     ...(c.gaps.length ? c.gaps.map((g) => h('li', {}, `Gap ${zoned(g.from, 'UTC').wall.slice(11, 16)} to ${zoned(g.to, 'UTC').wall.slice(11, 16)} UTC: ${formatDuration(g.seconds)}.`)) : [h('li', {}, 'No gap longer than the policy.')]),
   );
 }

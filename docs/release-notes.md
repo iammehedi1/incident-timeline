@@ -1,5 +1,39 @@
 # Release notes
 
+## Unreleased
+
+Audit and hardening fixes:
+
+- Cap stored unparsed-line snippets at 1000 in both parsers while `stats.unparsed` still counts every line.
+- Cap the warnings list at 1000 entries in both parsers; suppressed warnings are summarised in the last entry.
+- Replace invalid UTF-8 while parsing logs, and use `JSON_INVALID_UTF8_SUBSTITUTE` for JSON exports and the embedded snapshot, so malformed input cannot break downloads or the incident page.
+- Make email redaction linear on long token-like lines.
+- Read four-digit years 0001-0099 as written in both parsers, including lines with explicit UTC offsets, and reject year 0000 as in PHP.
+- Pad years below 100 in wall-time warning text (cosmetic parity with ISO timestamps).
+- Enforce the 2 MB paste limit by byte length on the server as well as the CLI and static demo.
+- Return exit code 1 from `incident:snapshot` and `incident:import` for an unknown or non-numeric incident id instead of throwing; the id is printed without JSON quoting or invalid UTF-8 blanks.
+- Fix the singular wording of the assumed-zone warning.
+- Include the local date in status-page times when it differs from the UTC date, and say "impact start" when detection is missing in the postmortem, the incident page and the demo status panel.
+- Ignore local design-tool output in `.impeccable/`, and remove session meta-commentary from `PRODUCT.md`.
+
+### Checks run locally (macOS, PHP 8.6.0, Node 24.24)
+
+| Check | Command | Result |
+|---|---|---|
+| PHPUnit, 47 tests (unit, feature, golden exports) | `php artisan test` | passed |
+| Larastan level 8 | `vendor/bin/phpstan analyse --memory-limit=1G` | 0 errors |
+| Pint | `vendor/bin/pint --test` | passed |
+| TypeScript tests, 32 (golden parity, 11 fixtures, DST property, fuzz) | `npm test` | passed |
+| Typecheck | `npm run typecheck` | passed |
+| Frontend build | `npm run build` | passed |
+| Parser benchmark | `npm run bench` | passed |
+| Static walkthrough build | `npm run build:pages` | passed |
+| Golden files match a fresh export | `php artisan incident:snapshot site-data` + `diff` | identical |
+| Browser check, app | `node scripts/browser-check.mjs app http://127.0.0.1:10700` | all passed |
+| Browser check, demo | `node scripts/browser-check.mjs pages http://127.0.0.1:10703/` | all passed |
+
+CI has not been run for these uncommitted changes.
+
 ## v0.2.0 (2026-12-16)
 
 Paste-to-evidence import, DST-aware UTC handling, severity policy, response metrics, hypothesis evidence links, status-page templates and a blameless postmortem, with the same TypeScript core running in the Pages demo.

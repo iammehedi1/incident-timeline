@@ -54,4 +54,38 @@ class LogImportFixturesTest extends TestCase
         $this->assertContains('max_entries', array_column($r['warnings'], 'code'));
         $this->assertLessThan(10, microtime(true) - $start);
     }
+
+    public function test_invalid_utf8_input_is_replaced_so_the_result_is_json_encodable(): void
+    {
+        $result = LogImport::parse("2026/11/12 08:02:00 [error] 1#1: *1 bad \xFF\xFE byte\n", ['assumeZone' => 'UTC', 'collapseSeconds' => 0]);
+        $this->assertCount(1, $result['entries']);
+        $this->assertTrue(mb_check_encoding($result['entries'][0]['body'], 'UTF-8'));
+        $this->assertNotFalse(json_encode($result, JSON_THROW_ON_ERROR));
+    }
+
+    public function test_unparsed_lines_are_capped_but_counted(): void
+    {
+        $result = LogImport::parse(str_repeat("x\n", 1500), ['assumeZone' => 'UTC', 'collapseSeconds' => 0]);
+        $this->assertCount(LogImport::MAX_UNPARSED, $result['unparsed']);
+        $this->assertSame(1500, $result['stats']['unparsed']);
+        $this->assertSame(1500, $result['stats']['lines']);
+        $warnings = array_values(array_filter($result['warnings'], fn ($w) => $w['code'] === 'unparsed'));
+        $this->assertSame('1500 lines matched no known format (first: line 1).', $warnings[0]['message']);
+    }
+
+    public function test_warnings_are_capped_with_a_summary(): void
+    {
+        $lines = [];
+        for ($i = 0; $i < 2000; $i++) {
+            $lines[] = '2026/02/30 10:00:00 [error] 1#1: *'.$i.' impossible date '.$i;
+        }
+        $result = LogImport::parse(implode("\n", $lines), ['assumeZone' => 'UTC', 'collapseSeconds' => 0]);
+        $this->assertCount(LogImport::MAX_WARNINGS, $result['warnings']);
+        $last = $result['warnings'][LogImport::MAX_WARNINGS - 1];
+        $this->assertSame('warnings_truncated', $last['code']);
+        $this->assertSame(1000, $last['line']);
+        $this->assertSame('Suppressed 1001 additional warnings (first: line 1000).', $last['message']);
+        $this->assertCount(LogImport::MAX_UNPARSED, $result['unparsed']);
+        $this->assertSame(2000, $result['stats']['unparsed']);
+    }
 }

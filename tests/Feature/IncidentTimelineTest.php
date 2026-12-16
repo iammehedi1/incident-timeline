@@ -256,4 +256,15 @@ class IncidentTimelineTest extends TestCase
             ->assertJsonPath('incident.timezone', 'America/Chicago')
             ->assertJsonPath('incident.started_at', '2026-11-12T14:00:00Z');
     }
+
+    public function test_invalid_utf8_in_stored_text_does_not_break_json_export_or_page(): void
+    {
+        $incident = $this->incident(['summary' => "bad \xFF\xFE byte"]);
+        $json = (string) $this->get("/incidents/{$incident->id}/export/incident.json")->assertOk()->getContent();
+        $decoded = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        $this->assertStringContainsString("\u{FFFD}", $decoded['incident']['summary']);
+
+        $page = (string) $this->get("/incidents/{$incident->id}")->assertOk()->getContent();
+        $this->assertStringContainsString('\\ufffd', $page);
+    }
 }

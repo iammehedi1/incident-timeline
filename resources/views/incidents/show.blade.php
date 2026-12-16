@@ -243,7 +243,7 @@
             <h3>Customer update cadence</h3>
             <ul class="hint" style="margin:0.5rem 0 0;padding-left:1.25rem">
                 <li>{{ $cadence['target_minutes'] === null ? 'No customer updates required at '.$sev['label'].'.' : $sev['label'].': at least every '.$cadence['target_minutes'].' minutes until resolved.' }}</li>
-                <li>{{ $cadence['updates'] }} customer-visible {{ $cadence['updates'] === 1 ? 'update' : 'updates' }}@if($cadence['first_update_seconds'] !== null); the first came {{ \App\Support\Time::duration($cadence['first_update_seconds']) }} after detection @endif.</li>
+                <li>{{ $cadence['updates'] }} customer-visible {{ $cadence['updates'] === 1 ? 'update' : 'updates' }}@if($cadence['first_update_seconds'] !== null); the first came {{ \App\Support\Time::duration($cadence['first_update_seconds']) }} after {{ $incident->detected_at ? 'detection' : 'impact start' }} @endif.</li>
                 @forelse ($cadence['gaps'] as $g)<li>Gap {{ substr($g['from'], 11, 5) }} to {{ substr($g['to'], 11, 5) }} UTC: {{ \App\Support\Time::duration($g['seconds']) }}.</li>@empty<li>No gap longer than the policy.</li>@endforelse
             </ul>
         </aside>
@@ -300,5 +300,5 @@
         </aside>
     </section>
 </main>
-<script type="application/json" id="snapshot">@json($snapshot)</script>
+<script type="application/json" id="snapshot">@json($snapshot, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE)</script>
 @endsection

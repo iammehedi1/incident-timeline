@@ -1,0 +1,197 @@
+{
+  "entries": [
+    {
+      "line": 3,
+      "line_end": 3,
+      "format": "nginx_error",
+      "source": "nginx error log",
+      "level": "error",
+      "occurred_at": "0001-01-01T00:00:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "UTC",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "year one"
+    },
+    {
+      "line": 7,
+      "line_end": 7,
+      "format": "iso",
+      "source": "application log",
+      "level": "error",
+      "occurred_at": "0001-01-01T00:00:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "ERROR year one iso"
+    },
+    {
+      "line": 10,
+      "line_end": 10,
+      "format": "access",
+      "source": "access log",
+      "level": "error",
+      "occurred_at": "0001-01-01T00:00:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "GET / 500"
+    },
+    {
+      "line": 4,
+      "line_end": 4,
+      "format": "nginx_error",
+      "source": "nginx error log",
+      "level": "error",
+      "occurred_at": "0099-01-01T00:00:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "UTC",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "year ninety-nine"
+    },
+    {
+      "line": 8,
+      "line_end": 8,
+      "format": "iso",
+      "source": "application log",
+      "level": "error",
+      "occurred_at": "0099-01-01T00:00:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "ERROR year ninety-nine iso"
+    },
+    {
+      "line": 11,
+      "line_end": 11,
+      "format": "access",
+      "source": "access log",
+      "level": "error",
+      "occurred_at": "0099-01-01T00:00:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "GET / 500"
+    },
+    {
+      "line": 5,
+      "line_end": 5,
+      "format": "nginx_error",
+      "source": "nginx error log",
+      "level": "error",
+      "occurred_at": "0100-01-01T00:00:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "UTC",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "year hundred"
+    },
+    {
+      "line": 9,
+      "line_end": 9,
+      "format": "iso",
+      "source": "application log",
+      "level": "error",
+      "occurred_at": "0100-01-01T00:00:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "ERROR year hundred iso"
+    },
+    {
+      "line": 12,
+      "line_end": 12,
+      "format": "access",
+      "source": "access log",
+      "level": "error",
+      "occurred_at": "0100-01-01T00:00:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "offset",
+      "zone": "+00:00",
+      "notes": [],
+      "body": "GET / 500"
+    },
+    {
+      "line": 6,
+      "line_end": 6,
+      "format": "nginx_error",
+      "source": "nginx error log",
+      "level": "error",
+      "occurred_at": "2026-11-12T08:00:00Z",
+      "last_occurred_at": null,
+      "count": 1,
+      "time_basis": "assumed",
+      "zone": "UTC",
+      "notes": [
+        "assumed_zone"
+      ],
+      "body": "normal"
+    }
+  ],
+  "unparsed": [
+    {
+      "line": 1,
+      "text": "2026/02/29 10:00:00 [error] 1#1: *1 impossible day"
+    },
+    {
+      "line": 2,
+      "text": "0000/01/01 00:00:00 [error] 1#1: *1 year zero"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "invalid_date",
+      "line": 1,
+      "message": "Line 1: the date does not exist; line skipped."
+    },
+    {
+      "code": "invalid_date",
+      "line": 2,
+      "message": "Line 2: the date does not exist; line skipped."
+    },
+    {
+      "code": "assumed_zone",
+      "line": 3,
+      "message": "4 lines had no time zone and were read as UTC (first: line 3)."
+    }
+  ],
+  "stats": {
+    "lines": 12,
+    "records": 10,
+    "continuation": 0,
+    "skipped_success": 0,
+    "unparsed": 2,
+    "collapsed": 0,
+    "entries": 10,
+    "formats": {
+      "access": 3,
+      "nginx_error": 4,
+      "apache_error": 0,
+      "php_fpm": 0,
+      "fpm_slowlog": 0,
+      "php_error": 0,
+      "iso": 3
+    }
+  }
+}

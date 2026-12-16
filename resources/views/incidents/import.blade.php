@@ -76,8 +76,8 @@
             @else
                 <p class="empty">No entries to import. Check the warnings above, or paste lines from one of the supported formats.</p>
             @endif
-            @if ($result['unparsed'])
-                <details style="margin-top:1rem"><summary>{{ count($result['unparsed']) }} unparsed {{ count($result['unparsed']) === 1 ? 'line' : 'lines' }}</summary>
+            @if ($s['unparsed'])
+                <details style="margin-top:1rem"><summary>{{ $s['unparsed'] }} unparsed {{ $s['unparsed'] === 1 ? 'line' : 'lines' }}@if (count($result['unparsed']) < $s['unparsed']) (showing first {{ count($result['unparsed']) }})@endif</summary>
                     <pre class="unparsed" tabindex="0">@foreach ($result['unparsed'] as $u){{ str_pad((string) $u['line'], 5, ' ', STR_PAD_LEFT) }}  {{ $u['text'] }}
 @endforeach</pre></details>
             @endif

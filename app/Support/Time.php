@@ -81,7 +81,17 @@ final class Time
     /** @param Wall $w */
     public static function wallString(array $w): string
     {
-        return sprintf('%d-%02d-%02d %02d:%02d:%02d', $w['y'], $w['mo'], $w['d'], $w['h'], $w['mi'], $w['s']);
+        return sprintf('%04d-%02d-%02d %02d:%02d:%02d', $w['y'], $w['mo'], $w['d'], $w['h'], $w['mi'], $w['s']);
+    }
+
+    /**
+     * The wall time read as if it were UTC. Unlike gmmktime(), four-digit years below 100 stay as written.
+     *
+     * @param  Wall  $w
+     */
+    public static function utcTimestamp(array $w): int
+    {
+        return (new DateTimeImmutable('@0'))->setDate($w['y'], $w['mo'], $w['d'])->setTime($w['h'], $w['mi'], $w['s'])->getTimestamp();
     }
 
     /** @param Wall $w */
@@ -99,7 +109,7 @@ final class Time
      */
     public static function resolveWall(array $w, string $tz): array
     {
-        $asUtc = (new DateTimeImmutable('@0'))->setDate($w['y'], $w['mo'], $w['d'])->setTime($w['h'], $w['mi'], $w['s'])->getTimestamp();
+        $asUtc = self::utcTimestamp($w);
         $before = self::offsetMinutes($asUtc - self::DAY, $tz);
         $offsets = array_unique([$before, self::offsetMinutes($asUtc, $tz), self::offsetMinutes($asUtc + self::DAY, $tz)]);
         $candidates = [];

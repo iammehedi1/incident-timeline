@@ -196,4 +196,17 @@ async function pagesFlows(page) {
     const res = await page.request.get(new URL(f, base).href);
     check(res.ok(), `pages: example file ${f} returns ${res.status()}`);
   }
+
+  // The status panel wording follows the milestone data when detection is missing.
+  const statusPage = await page.context().newPage();
+  await statusPage.route('**/incident.json', async (route) => {
+    const res = await route.fetch();
+    const json = await res.json();
+    json.incident.detected_at = null;
+    await route.fulfill({ json });
+  });
+  await statusPage.goto(base, { waitUntil: 'networkidle' });
+  await statusPage.click('#tab-status');
+  check((await statusPage.locator('#cadence').textContent()).includes('after impact start'), 'pages: cadence says impact start when detection is missing');
+  await statusPage.close();
 }

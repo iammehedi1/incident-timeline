@@ -127,7 +127,11 @@ final class IncidentExport
 
     private static function shortTime(string $iso, string $tz): string
     {
-        return substr(Time::zoned($iso, 'UTC')['wall'], 0, 16).' UTC ('.substr(Time::zoned($iso, $tz)['wall'], 11, 5).' '.$tz.')';
+        $utc = Time::zoned($iso, 'UTC')['wall'];
+        $local = Time::zoned($iso, $tz)['wall'];
+        $shown = substr($local, 0, 10) === substr($utc, 0, 10) ? substr($local, 11, 5) : $local;
+
+        return substr($utc, 0, 16).' UTC ('.$shown.' '.$tz.')';
     }
 
     /**
@@ -213,7 +217,8 @@ final class IncidentExport
         $out[] = $c['target_minutes'] === null
             ? '- Policy for '.$sev['label'].': no customer updates required.'
             : '- Policy for '.$sev['label'].': a customer update at least every '.$c['target_minutes'].' minutes until resolved.';
-        $out[] = '- Customer-visible updates: '.$c['updates'].'.'.($c['first_update_seconds'] === null ? '' : ' First update '.Time::duration($c['first_update_seconds']).' after detection.');
+        $after = $i['detected_at'] ? 'detection' : 'impact start';
+        $out[] = '- Customer-visible updates: '.$c['updates'].'.'.($c['first_update_seconds'] === null ? '' : ' First update '.Time::duration($c['first_update_seconds']).' after '.$after.'.');
         if ($c['target_minutes'] !== null) {
             $out[] = $c['gaps']
                 ? '- Gaps longer than policy: '.implode('; ', array_map(fn ($g) => Time::zoned($g['from'], 'UTC')['wall'].' to '.Time::zoned($g['to'], 'UTC')['wall'].' UTC ('.Time::duration($g['seconds']).')', $c['gaps'])).'.'

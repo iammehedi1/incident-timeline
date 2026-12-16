@@ -38,6 +38,10 @@ final class LogImport
 
     public const MAX_ENTRIES = 500;
 
+    public const MAX_UNPARSED = 1000;
+
+    public const MAX_WARNINGS = 1000;
+
     private const MONTHS = ['Jan' => 1, 'Feb' => 2, 'Mar' => 3, 'Apr' => 4, 'May' => 5, 'Jun' => 6, 'Jul' => 7, 'Aug' => 8, 'Sep' => 9, 'Oct' => 10, 'Nov' => 11, 'Dec' => 12];
 
     private const RX = [
@@ -167,7 +171,7 @@ final class LogImport
         $token = function (array $m): string {
             return $this->ips[$m[0]] ??= '[ip-'.(count($this->ips) + 1).']';
         };
-        $s = (string) preg_replace('/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/', '[email]', $s);
+        $s = (string) preg_replace('/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/', '[email]', $s);
         $s = (string) preg_replace('/([?&;][^=&\s"]*(?:token|key|pass|secret|auth|session|nonce|sig|code)[^=&\s"]*=)[^&\s"]*/i', '$1[redacted]', $s);
         $s = (string) preg_replace_callback(self::IPV4, $token, $s);
 
@@ -235,16 +239,33 @@ final class LogImport
         $collapse = $opts['collapseSeconds'] ?? 300;
         $maxEntries = $opts['maxEntries'] ?? self::MAX_ENTRIES;
         $warnings = [];
-        $warn = function (string $code, int $line, string $message) use (&$warnings): void {
-            $warnings[] = ['code' => $code, 'line' => $line, 'message' => $message];
+        $warningsTotal = 0;
+        $firstDroppedWarningLine = null;
+        $warn = function (string $code, int $line, string $message) use (&$warnings, &$warningsTotal, &$firstDroppedWarningLine): void {
+            $warningsTotal++;
+            if (count($warnings) < self::MAX_WARNINGS - 1) {
+                $warnings[] = ['code' => $code, 'line' => $line, 'message' => $message];
+            } elseif ($firstDroppedWarningLine === null) {
+                $firstDroppedWarningLine = $line;
+            }
         };
         $formats = array_fill_keys(self::FORMATS, 0);
+        /** @var list<array{line: int, text: string}> $unparsed */
         $unparsed = [];
+        $unparsedTotal = 0;
+        $addUnparsed = function (int $line, string $text) use (&$unparsed, &$unparsedTotal): void {
+            $unparsedTotal++;
+            if (count($unparsed) < self::MAX_UNPARSED) {
+                $unparsed[] = ['line' => $line, 'text' => $text];
+            }
+        };
+
         /** @var list<Record> $records */
         $records = [];
         $lines = $continuation = $noMatch = $firstNoMatch = 0;
         $current = null;
 
+        $input = (string) mb_convert_encoding($input, 'UTF-8', 'UTF-8');
         foreach (explode("\n", (string) preg_replace('/^\xEF\xBB\xBF/', '', $input)) as $i => $raw) {
             $n = $i + 1;
             $text = (string) preg_replace('/\r$/', '', $raw);
@@ -253,7 +274,7 @@ final class LogImport
             }
             $lines++;
             if (mb_strlen($text) > self::MAX_LINE_LENGTH) {
-                $unparsed[] = ['line' => $n, 'text' => mb_substr($text, 0, 200).'...'];
+                $addUnparsed($n, mb_substr($text, 0, 200).'...');
                 $warn('line_too_long', $n, "Line $n: longer than ".self::MAX_LINE_LENGTH.' characters; skipped.');
                 $current = null;
 
@@ -261,7 +282,7 @@ final class LogImport
             }
             $head = self::readHeader($text, $n);
             if ($head === false) {
-                $unparsed[] = ['line' => $n, 'text' => $text];
+                $addUnparsed($n, $text);
                 $warn('invalid_date', $n, "Line $n: the date does not exist; line skipped.");
                 $current = null;
 
@@ -281,7 +302,7 @@ final class LogImport
 
                 continue;
             }
-            $unparsed[] = ['line' => $n, 'text' => $text];
+            $addUnparsed($n, $text);
             if (! $noMatch++) {
                 $firstNoMatch = $n;
             }
@@ -302,7 +323,7 @@ final class LogImport
                 $basis = 'offset';
                 $zone = Time::formatOffset($r['offset']);
                 $w = $r['wall'];
-                $t = gmmktime($w['h'], $w['mi'], $w['s'], $w['mo'], $w['d'], $w['y']) - $r['offset'] * 60;
+                $t = Time::utcTimestamp($w) - $r['offset'] * 60;
                 $expected = Time::offsetMinutes($t, $zoneOpt);
                 if (! $mismatchWarned && $expected !== $r['offset']) {
                     $mismatchWarned = true;
@@ -374,7 +395,7 @@ final class LogImport
             ];
         }
         if ($assumed) {
-            $warn('assumed_zone', $firstAssumed, "$assumed line".($assumed === 1 ? '' : 's')." had no time zone and were read as $zoneOpt (first: line $firstAssumed).");
+            $warn('assumed_zone', $firstAssumed, "$assumed line".($assumed === 1 ? ' had no time zone and was' : 's had no time zone and were')." read as $zoneOpt (first: line $firstAssumed).");
         }
 
         usort($built, fn ($a, $b) => [$a['t'], $a['entry']['line']] <=> [$b['t'], $b['entry']['line']]);
@@ -423,6 +444,14 @@ final class LogImport
             $warn('max_entries', $entries[$maxEntries]['line'], "Kept the first $maxEntries entries by time; ".(count($entries) - $maxEntries).' more were not imported.');
             $entries = array_slice($entries, 0, $maxEntries);
         }
+        $suppressed = $warningsTotal - count($warnings);
+        if ($suppressed > 0 && $firstDroppedWarningLine !== null) {
+            $warnings[] = [
+                'code' => 'warnings_truncated',
+                'line' => $firstDroppedWarningLine,
+                'message' => 'Suppressed '.$suppressed.' additional warning'.($suppressed === 1 ? '' : 's').' (first: line '.$firstDroppedWarningLine.').',
+            ];
+        }
         usort($warnings, fn ($a, $b) => [$a['line'], $a['code']] <=> [$b['line'], $b['code']]);
 
         return [
@@ -431,7 +460,7 @@ final class LogImport
             'warnings' => $warnings,
             'stats' => [
                 'lines' => $lines, 'records' => count($records), 'continuation' => $continuation, 'skipped_success' => $skipped,
-                'unparsed' => count($unparsed), 'collapsed' => $collapsed, 'entries' => count($entries), 'formats' => $formats,
+                'unparsed' => $unparsedTotal, 'collapsed' => $collapsed, 'entries' => count($entries), 'formats' => $formats,
             ],
         ];
     }

@@ -32,10 +32,18 @@ function wallParts(ms: number, tz: string) {
   return p as { year: number; month: number; day: number; hour: number; minute: number; second: number };
 }
 
+/** Epoch milliseconds for a UTC wall time; setUTCFullYear keeps years 1-99 from becoming 1900-1999. */
+export function utcMs(y: number, mo: number, d: number, h = 0, mi = 0, s = 0): number {
+  const date = new Date(0);
+  date.setUTCFullYear(y, mo - 1, d);
+  date.setUTCHours(h, mi, s, 0);
+  return date.getTime();
+}
+
 /** UTC offset of tz at an instant, in minutes east of UTC. */
 export function offsetMinutes(ms: number, tz: string): number {
   const p = wallParts(ms, tz);
-  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  const asUtc = utcMs(p.year, p.month, p.day, p.hour, p.minute, p.second);
   return Math.round((asUtc - Math.floor(ms / 1000) * 1000) / 60000);
 }
 
@@ -51,7 +59,7 @@ export const parseIso = (iso: string) => Date.parse(iso);
 export function zoned(iso: string, tz: string) {
   const ms = parseIso(iso);
   const p = wallParts(ms, tz);
-  const wall = `${p.year}-${pad(p.month)}-${pad(p.day)} ${pad(p.hour)}:${pad(p.minute)}:${pad(p.second)}`;
+  const wall = `${String(p.year).padStart(4, '0')}-${pad(p.month)}-${pad(p.day)} ${pad(p.hour)}:${pad(p.minute)}:${pad(p.second)}`;
   return { wall, offset: formatOffset(offsetMinutes(ms, tz)) };
 }
 
@@ -63,11 +71,12 @@ export function formatTime(iso: string, tz: string): string {
 
 export interface Wall { y: number; mo: number; d: number; h: number; mi: number; s: number }
 
-export const wallString = (w: Wall) => `${w.y}-${pad(w.mo)}-${pad(w.d)} ${pad(w.h)}:${pad(w.mi)}:${pad(w.s)}`;
+export const wallString = (w: Wall) => `${String(w.y).padStart(4, '0')}-${pad(w.mo)}-${pad(w.d)} ${pad(w.h)}:${pad(w.mi)}:${pad(w.s)}`;
 
 export function validWall(w: Wall): boolean {
-  if (w.mo < 1 || w.mo > 12 || w.d < 1 || w.h > 23 || w.mi > 59 || w.s > 59) return false;
-  return new Date(Date.UTC(w.y, w.mo - 1, w.d)).getUTCDate() === w.d;
+  if (w.y < 1 || w.mo < 1 || w.mo > 12 || w.d < 1 || w.h > 23 || w.mi > 59 || w.s > 59) return false;
+  const date = new Date(utcMs(w.y, w.mo, w.d));
+  return date.getUTCFullYear() === w.y && date.getUTCMonth() === w.mo - 1 && date.getUTCDate() === w.d;
 }
 
 export type WallKind = 'exact' | 'ambiguous' | 'gap';
@@ -81,7 +90,7 @@ const DAY = 86_400_000;
  * earlier; wall times inside a DST gap move forward by the gap, as PHP and Carbon do.
  */
 export function resolveWall(w: Wall, tz: string): WallResolution {
-  const asUtc = Date.UTC(w.y, w.mo - 1, w.d, w.h, w.mi, w.s);
+  const asUtc = utcMs(w.y, w.mo, w.d, w.h, w.mi, w.s);
   const before = offsetMinutes(asUtc - DAY, tz);
   const offsets = [...new Set([before, offsetMinutes(asUtc, tz), offsetMinutes(asUtc + DAY, tz)])];
   const candidates = [...new Set(offsets.map((o) => asUtc - o * 60000).filter((t) => offsetMinutes(t, tz) * 60000 === asUtc - t))]

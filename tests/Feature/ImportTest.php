@@ -74,6 +74,7 @@ class ImportTest extends TestCase
             ->assertSessionHasErrorsIn('import', ['logs', 'zone', 'collapse']);
         $this->post("/incidents/$id/import/preview", $this->form(['zone' => 'EST']))->assertSessionHasErrorsIn('import', ['zone']);
         $this->post("/incidents/$id/import/preview", $this->form(['logs' => str_repeat("x\n", 1_000_001)]))->assertSessionHasErrorsIn('import', ['logs']);
+        $this->post("/incidents/$id/import/preview", $this->form(['logs' => str_repeat("\u{20AC}", 700_000)]))->assertSessionHasErrorsIn('import', ['logs']);
     }
 
     public function test_artisan_import_json_dry_run_and_exit_codes(): void
@@ -86,7 +87,9 @@ class ImportTest extends TestCase
         $this->command('incident:import', ['incident' => $this->incident->id, 'file' => $file, '--zone' => 'America/Chicago', '--dry-run' => true, '--fail-on-warning' => true])
             ->assertExitCode(2);
         $this->command('incident:import', ['incident' => $this->incident->id, 'file' => $file, '--zone' => 'CST'])->assertExitCode(1);
-        $this->command('incident:import', ['incident' => 999, 'file' => $file])->assertExitCode(1);
+        $this->command('incident:import', ['incident' => '999', 'file' => $file])
+            ->expectsOutputToContain('No incident with id 999.')
+            ->assertExitCode(1);
         $this->assertSame(0, $this->incident->evidence()->count());
 
         $this->command('incident:import', ['incident' => $this->incident->id, 'file' => base_path(DatabaseSeeder::SAMPLE_LOG), '--zone' => 'America/Chicago'])

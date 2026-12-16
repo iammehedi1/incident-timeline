@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatDuration, formatTime, localToUtcIso, offsetMinutes, resolveWall, toIso, zoned } from '../../resources/ts/core/time.ts';
-import { escapeMd } from '../../resources/ts/core/export.ts';
+import { formatDuration, formatTime, localToUtcIso, offsetMinutes, resolveWall, toIso, wallString, zoned } from '../../resources/ts/core/time.ts';
+import { escapeMd, postmortem, statusPost } from '../../resources/ts/core/export.ts';
 import { cadence, milestoneProblems, summarize, blamelessCheck, type Snapshot } from '../../resources/ts/core/incident.ts';
-import { parseLogs, FORMATS } from '../../resources/ts/core/import.ts';
+import { parseLogs, FORMATS, LIMITS } from '../../resources/ts/core/import.ts';
 
 /** Small seeded PRNG so property tests are reproducible. */
 function rng(seed: number) {
@@ -48,6 +48,7 @@ test('offsets and formatting', () => {
   assert.equal(formatDuration(3 * 3600 + 5 * 60), '3h 05m');
   assert.equal(formatDuration(-90), '-1m 30s');
   assert.equal(formatDuration(90000), '1d 01h');
+  assert.equal(wallString({ y: 99, mo: 1, d: 1, h: 0, mi: 0, s: 0 }), '0099-01-01 00:00:00');
 });
 
 test('escape keeps markup literal', () => {
@@ -131,4 +132,67 @@ test('size limits: a large paste is parsed and capped', () => {
   assert.equal(res.entries.length, 500);
   assert.ok(res.warnings.some((w) => w.code === 'max_entries'));
   assert.ok(ms < 5000, `20k lines took ${ms} ms`);
+});
+
+test('unparsed line snippets are capped while the total is counted', () => {
+  const res = parseLogs('x\n'.repeat(1500), { assumeZone: 'UTC', collapseSeconds: 0 });
+  assert.equal(res.unparsed.length, LIMITS.maxUnparsed);
+  assert.equal(res.stats.unparsed, 1500);
+  assert.equal(res.stats.lines, 1500);
+  assert.equal(res.warnings.find((w) => w.code === 'unparsed')?.message, '1500 lines matched no known format (first: line 1).');
+});
+
+test('redaction of long token-like lines stays linear', () => {
+  const lines = Array.from({ length: 20 }, (_, i) => `2026/11/12 08:00:${String(i).padStart(2, '0')} [error] 1#1: *${i} ${'a'.repeat(16000)}`);
+  const t0 = performance.now();
+  const res = parseLogs(lines.join('\n'), { assumeZone: 'UTC', collapseSeconds: 0 });
+  const ms = performance.now() - t0;
+  assert.equal(res.stats.records, 20);
+  assert.ok(ms < 1000, `long token lines took ${ms} ms`);
+});
+
+test('years below 100 are not shifted into the 1900s', () => {
+  const res = parseLogs('0099/01/01 00:00:00 [error] 1#1: *1 x\n', { assumeZone: 'UTC', collapseSeconds: 0 });
+  assert.equal(res.entries[0].occurred_at, '0099-01-01T00:00:00Z');
+  assert.equal(zoned('0099-01-01T00:00:00Z', 'UTC').wall, '0099-01-01 00:00:00');
+  const iso = parseLogs('0099-01-01T00:00:00Z ERROR x\n', { assumeZone: 'UTC', collapseSeconds: 0 });
+  assert.equal(iso.entries[0].time_basis, 'offset');
+  assert.equal(iso.entries[0].occurred_at, '0099-01-01T00:00:00Z');
+  const access = parseLogs('203.0.113.9 - - [01/Jan/0099:00:00:00 +0000] "GET / HTTP/1.1" 500 12\n', { assumeZone: 'UTC', collapseSeconds: 0 });
+  assert.equal(access.entries[0].occurred_at, '0099-01-01T00:00:00Z');
+  const zero = parseLogs('0000/01/01 00:00:00 [error] 1#1: *1 x\n', { assumeZone: 'UTC' });
+  assert.equal(zero.entries.length, 0);
+  assert.equal(zero.unparsed.length, 1);
+  assert.ok(zero.warnings.some((w) => w.code === 'invalid_date'));
+});
+
+test('status post keeps the local date when it differs from UTC', () => {
+  const s = base();
+  s.incident.timezone = 'Asia/Kolkata';
+  s.incident.status = 'resolved';
+  s.incident.mitigated_at = '2026-11-12T20:00:00Z';
+  s.incident.resolved_at = '2026-11-12T21:00:00Z';
+  assert.match(statusPost(s, 'resolved', '2026-11-12T21:00:00Z').body, /\(2026-11-13 01:30:00 Asia\/Kolkata\)/);
+});
+
+test('postmortem says impact start when detection is missing', () => {
+  const s = base();
+  s.incident.severity = 'sev1';
+  s.incident.detected_at = null;
+  s.evidence.push({ id: 1, occurred_at: '2026-11-12T14:20:00Z', last_occurred_at: null, count: 1, visibility: 'customer', source: 'Status page', time_note: null, body: 'a' });
+  const md = postmortem(s);
+  assert.ok(md.includes('First update 20m 00s after impact start.'));
+  assert.ok(!md.includes('after detection'));
+});
+
+test('warnings are capped with a summary entry', () => {
+  const lines = Array.from({ length: 2000 }, (_, i) => `2026/02/30 10:00:00 [error] 1#1: *${i} impossible date ${i}`);
+  const res = parseLogs(lines.join('\n'), { assumeZone: 'UTC', collapseSeconds: 0 });
+  assert.equal(res.warnings.length, LIMITS.maxWarnings);
+  const last = res.warnings[LIMITS.maxWarnings - 1];
+  assert.equal(last.code, 'warnings_truncated');
+  assert.equal(last.line, 1000);
+  assert.equal(last.message, 'Suppressed 1001 additional warnings (first: line 1000).');
+  assert.equal(res.unparsed.length, LIMITS.maxUnparsed);
+  assert.equal(res.stats.unparsed, 2000);
 });

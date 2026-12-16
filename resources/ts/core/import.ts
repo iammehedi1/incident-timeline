@@ -1,6 +1,6 @@
 // Paste-to-evidence: server log lines to timeline entries with UTC times.
 // Mirrored in app/Support/LogImport.php. tests/fixtures/import/* holds the shared expected output.
-import { formatOffset, isZone, offsetMinutes, resolveWall, toIso, validWall, wallString, type Wall } from './time.ts';
+import { formatOffset, isZone, offsetMinutes, resolveWall, toIso, utcMs, validWall, wallString, type Wall } from './time.ts';
 
 export type LogFormat = 'access' | 'nginx_error' | 'apache_error' | 'php_fpm' | 'fpm_slowlog' | 'php_error' | 'iso';
 export const FORMATS: LogFormat[] = ['access', 'nginx_error', 'apache_error', 'php_fpm', 'fpm_slowlog', 'php_error', 'iso'];
@@ -57,7 +57,7 @@ export interface ImportResult {
   };
 }
 
-export const LIMITS = { maxInputBytes: 2_000_000, maxLineLength: 16_384, maxBody: 1_000, maxEntries: 500 };
+export const LIMITS = { maxInputBytes: 2_000_000, maxLineLength: 16_384, maxBody: 1_000, maxEntries: 500, maxUnparsed: 1000, maxWarnings: 1000 };
 
 const MONTHS: Record<string, number> = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
 
@@ -158,7 +158,7 @@ function makeRedactor() {
     return t;
   };
   return (s: string) => s
-    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]')
+    .replace(/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]')
     .replace(/([?&;][^=&\s"]*(?:token|key|pass|secret|auth|session|nonce|sig|code)[^=&\s"]*=)[^&\s"]*/gi, '$1[redacted]')
     .replace(/(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])/g, ipToken)
     .replace(/(?<![\w:])(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}(?![\w:])|(?<![\w:])(?:[0-9a-fA-F]{1,4}:){1,6}:(?:[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4}){0,5})?(?![\w:])|(?<![\w:])::(?:[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4}){0,6})(?![\w:])/g, ipToken);
@@ -199,9 +199,20 @@ export function parseLogs(input: string, opts: ImportOptions): ImportResult {
   const collapse = opts.collapseSeconds ?? 300;
   const maxEntries = opts.maxEntries ?? LIMITS.maxEntries;
   const warnings: ImportWarning[] = [];
-  const warn = (code: string, line: number, message: string) => warnings.push({ code, line, message });
+  let warningsTotal = 0;
+  let firstDroppedWarningLine: number | null = null;
+  const warn = (code: string, line: number, message: string) => {
+    warningsTotal++;
+    if (warnings.length < LIMITS.maxWarnings - 1) warnings.push({ code, line, message });
+    else if (firstDroppedWarningLine === null) firstDroppedWarningLine = line;
+  };
   const formats = Object.fromEntries(FORMATS.map((f) => [f, 0])) as Record<LogFormat, number>;
   const unparsed: { line: number; text: string }[] = [];
+  let unparsedTotal = 0;
+  const addUnparsed = (line: number, text: string) => {
+    unparsedTotal++;
+    if (unparsed.length < LIMITS.maxUnparsed) unparsed.push({ line, text });
+  };
   const records: RawRecord[] = [];
   let lines = 0;
   let continuation = 0;
@@ -216,14 +227,14 @@ export function parseLogs(input: string, opts: ImportOptions): ImportResult {
     if (text.trim() === '') return;
     lines++;
     if (text.length > LIMITS.maxLineLength) {
-      unparsed.push({ line: n, text: text.slice(0, 200) + '...' });
+      addUnparsed(n, text.slice(0, 200) + '...');
       warn('line_too_long', n, `Line ${n}: longer than ${LIMITS.maxLineLength} characters; skipped.`);
       current = null;
       return;
     }
     const head = readHeader(text, n);
     if (head && 'invalid' in head) {
-      unparsed.push({ line: n, text });
+      addUnparsed(n, text);
       warn('invalid_date', n, `Line ${n}: the date does not exist; line skipped.`);
       current = null;
       return;
@@ -240,7 +251,7 @@ export function parseLogs(input: string, opts: ImportOptions): ImportResult {
       continuation++;
       return;
     }
-    unparsed.push({ line: n, text });
+    addUnparsed(n, text);
     if (!noMatch++) firstNoMatch = n;
     current = null;
   });
@@ -264,7 +275,7 @@ export function parseLogs(input: string, opts: ImportOptions): ImportResult {
     if (r.offset !== null) {
       basis = 'offset';
       zone = formatOffset(r.offset);
-      ms = Date.UTC(r.wall.y, r.wall.mo - 1, r.wall.d, r.wall.h, r.wall.mi, r.wall.s) - r.offset * 60000;
+      ms = utcMs(r.wall.y, r.wall.mo, r.wall.d, r.wall.h, r.wall.mi, r.wall.s) - r.offset * 60000;
       const expected = offsetMinutes(ms, opts.assumeZone);
       if (!mismatchWarned && expected !== r.offset) {
         mismatchWarned = true;
@@ -310,7 +321,7 @@ export function parseLogs(input: string, opts: ImportOptions): ImportResult {
       ms, lastMs: ms, sig: signature(r.format, body),
     });
   }
-  if (assumed) warn('assumed_zone', firstAssumed, `${assumed} line${assumed === 1 ? '' : 's'} had no time zone and were read as ${opts.assumeZone} (first: line ${firstAssumed}).`);
+  if (assumed) warn('assumed_zone', firstAssumed, `${assumed} line${assumed === 1 ? ' had no time zone and was' : 's had no time zone and were'} read as ${opts.assumeZone} (first: line ${firstAssumed}).`);
 
   built.sort((a, b) => a.ms - b.ms || a.line - b.line);
   const merged: Built[] = [];
@@ -344,12 +355,21 @@ export function parseLogs(input: string, opts: ImportOptions): ImportResult {
     warn('max_entries', merged[maxEntries].line, `Kept the first ${maxEntries} entries by time; ${merged.length - maxEntries} more were not imported.`);
   }
 
+  const suppressed = warningsTotal - warnings.length;
+  if (suppressed > 0 && firstDroppedWarningLine !== null) {
+    warnings.push({
+      code: 'warnings_truncated',
+      line: firstDroppedWarningLine,
+      message: `Suppressed ${suppressed} additional warning${suppressed === 1 ? '' : 's'} (first: line ${firstDroppedWarningLine}).`,
+    });
+  }
+
   return {
     entries: entries.map(({ ms: _ms, lastMs: _l, sig: _s, ...e }) => e),
     unparsed,
     warnings: warnings.sort((a, b) => a.line - b.line || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0)),
     stats: {
-      lines, records: records.length, continuation, skipped_success: skippedSuccess, unparsed: unparsed.length,
+      lines, records: records.length, continuation, skipped_success: skippedSuccess, unparsed: unparsedTotal,
       collapsed, entries: entries.length, formats,
     },
   };

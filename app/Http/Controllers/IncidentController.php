@@ -133,6 +133,9 @@ class IncidentController extends Controller
             'redact' => 'boolean',
             'include_success' => 'boolean',
         ], ['logs.max' => 'Paste at most 2 MB of log lines at a time.']);
+        if (strlen($data['logs']) > LogImport::MAX_INPUT_BYTES) {
+            throw ValidationException::withMessages(['logs' => 'Paste at most 2 MB of log lines at a time.'])->errorBag('import');
+        }
         if (! Time::isZone($data['zone'])) {
             throw ValidationException::withMessages(['zone' => 'Use an Area/Location zone name such as America/Chicago, or UTC.'])->errorBag('import');
         }
@@ -258,7 +261,7 @@ class IncidentController extends Controller
 
     public function exportJson(Incident $incident): Response
     {
-        $json = json_encode(IncidentExport::snapshot($incident), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+        $json = json_encode(IncidentExport::snapshot($incident), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR)."\n";
 
         return $this->download($json, "incident-{$incident->id}.json", 'application/json');
     }

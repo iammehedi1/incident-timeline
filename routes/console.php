@@ -12,9 +12,17 @@ use Illuminate\Support\Facades\File;
 
 // Writes the seeded incident's snapshot, every export and the history metrics for the static Pages demo.
 Artisan::command('incident:snapshot {dir} {--incident=1}', function (string $dir) {
-    $incident = Incident::findOrFail(filter_var($this->option('incident'), FILTER_VALIDATE_INT) ?: 0);
+    $raw = $this->option('incident');
+    $id = filter_var($raw, FILTER_VALIDATE_INT);
+    $incident = $id === false ? null : Incident::find($id);
+    if (! $incident) {
+        $label = is_string($raw) || is_int($raw) ? (string) $raw : '';
+        $this->error('No incident with id '.mb_convert_encoding($label, 'UTF-8', 'UTF-8').'.');
+
+        return 1;
+    }
     $snap = IncidentExport::snapshot($incident);
-    $json = fn ($v) => json_encode($v, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+    $json = fn ($v) => json_encode($v, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR)."\n";
     File::ensureDirectoryExists($dir);
     File::put("$dir/incident.json", $json($snap));
     File::put("$dir/customer-update.md", IncidentExport::customer($snap));
@@ -41,12 +49,14 @@ Artisan::command('incident:import
     {--dry-run : Parse and report without writing evidence}
     {--json : Print the parse result as JSON}
     {--fail-on-warning : Exit 2 when the parser reports any warning}', function () {
-    $id = filter_var($this->argument('incident'), FILTER_VALIDATE_INT);
+    $raw = $this->argument('incident');
+    $id = filter_var($raw, FILTER_VALIDATE_INT);
     $incident = $id === false ? null : Incident::find($id);
     $file = $this->argument('file');
     $file = is_string($file) ? $file : '-';
     if (! $incident) {
-        $this->error('No incident with id '.json_encode($this->argument('incident')).'.');
+        $label = is_string($raw) || is_int($raw) ? (string) $raw : '';
+        $this->error('No incident with id '.mb_convert_encoding($label, 'UTF-8', 'UTF-8').'.');
 
         return 1;
     }

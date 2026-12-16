@@ -42,7 +42,10 @@ export function customerUpdate(snap: Snapshot, includeInternalIds: number[] = []
 
 /** "2026-11-12 14:12 UTC (08:12 America/Chicago)" for status page text. */
 function shortTime(iso: string, tz: string): string {
-  return `${zoned(iso, 'UTC').wall.slice(0, 16)} UTC (${zoned(iso, tz).wall.slice(11, 16)} ${tz})`;
+  const utc = zoned(iso, 'UTC').wall;
+  const local = zoned(iso, tz).wall;
+  const shown = local.slice(0, 10) === utc.slice(0, 10) ? local.slice(11, 16) : local;
+  return `${utc.slice(0, 16)} UTC (${shown} ${tz})`;
 }
 
 /** Status page post for a given state, in plain text, from the incident's own fields. */
@@ -123,7 +126,8 @@ export function postmortem(snap: Snapshot): string {
   out.push(c.target_minutes === null
     ? `- Policy for ${sev.label}: no customer updates required.`
     : `- Policy for ${sev.label}: a customer update at least every ${c.target_minutes} minutes until resolved.`);
-  out.push(`- Customer-visible updates: ${c.updates}.${c.first_update_seconds === null ? '' : ` First update ${formatDuration(c.first_update_seconds)} after detection.`}`);
+  const after = i.detected_at ? 'detection' : 'impact start';
+  out.push(`- Customer-visible updates: ${c.updates}.${c.first_update_seconds === null ? '' : ` First update ${formatDuration(c.first_update_seconds)} after ${after}.`}`);
   if (c.target_minutes !== null) {
     out.push(c.gaps.length
       ? `- Gaps longer than policy: ${c.gaps.map((g) => `${zoned(g.from, 'UTC').wall} to ${zoned(g.to, 'UTC').wall} UTC (${formatDuration(g.seconds)})`).join('; ')}.`

@@ -79,7 +79,7 @@ The parser, time rules and exports exist twice, in PHP for the app and TypeScrip
 | PHPUnit: unit, feature, export golden files | `php artisan test` | local + CI |
 | Larastan level 8 | `vendor/bin/phpstan analyse` | local + CI |
 | Pint | `vendor/bin/pint --test` | local + CI |
-| TS: golden parity, 10 import fixtures, DST property test (4000 instants x 8 zones), fuzz | `npm test` | local + CI |
+| TS: golden parity, 11 import fixtures, DST property test (4000 instants x 8 zones), fuzz | `npm test` | local + CI |
 | Browser: 1440x900, 390x844, keyboard, import and export flows | `node scripts/browser-check.mjs app\|pages <url>` | local + CI |
 
 CI runs on Ubuntu with PHP 8.4 and Node 24. Local runs used macOS, PHP 8.6 and Node 24.
@@ -92,7 +92,9 @@ PagerDuty, incident.io, FireHydrant and Statuspage are better for teams: paging,
 
 - No authentication or multi-user audit trail. Run it locally.
 - Evidence cannot be edited or deleted after it is added.
-- Paste limit 2 MB, 16 KB per line, 500 entries per import.
+- Paste limit 2 MB (bytes), 16 KB per line, 500 entries per import.
+- Unparsed-line details are kept for the first 1000 lines; the unparsed count still covers all of them.
+- At most 1000 warnings are listed; if more are produced, the last entry reports how many were suppressed.
 - Redaction is pattern-based. Review the preview before sharing anything.
 - The demo keeps changes in the browser tab only.
 - GitHub-flavoured Markdown still autolinks bare `https://` URLs. Other link syntax is escaped.

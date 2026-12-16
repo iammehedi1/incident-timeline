@@ -38,4 +38,18 @@ class GoldenExportTest extends TestCase
         $this->assertSame((string) file_get_contents(base_path('tests/golden/postmortem.md')), $this->get('/incidents/1/export/postmortem.md')->getContent());
         $this->assertSame((string) file_get_contents(base_path('tests/golden/customer-update.md')), $this->get('/incidents/1/export/customer-update.md')->getContent());
     }
+
+    public function test_snapshot_command_rejects_an_unknown_incident(): void
+    {
+        $dir = sys_get_temp_dir().'/incident-timeline-snapshot-'.getmypid();
+        $this->command('incident:snapshot', ['dir' => $dir, '--incident' => '999'])
+            ->expectsOutputToContain('No incident with id 999.')
+            ->assertExitCode(1);
+        $this->command('incident:snapshot', ['dir' => $dir, '--incident' => 'abc'])
+            ->expectsOutputToContain('No incident with id abc.')
+            ->assertExitCode(1);
+        $this->command('incident:snapshot', ['dir' => $dir, '--incident' => "\xFF"])
+            ->expectsOutputToContain('No incident with id ?.')
+            ->assertExitCode(1);
+    }
 }
