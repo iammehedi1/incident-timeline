@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -31,13 +35,19 @@ jobs:
           php artisan key:generate
           touch database/database.sqlite
           php artisan migrate --force
-      - name: Feature tests
+      - name: Pint (code style)
+        run: vendor/bin/pint --test
+      - name: Larastan (level 8)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - name: PHPUnit (unit, feature, golden exports)
         run: php artisan test
 
       - name: npm ci
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: TypeScript tests (golden byte parity, fixtures, DST property tests)
+        run: npm test
       - name: Frontend build (Laravel Vite)
         run: npm run build
 
@@ -45,8 +55,11 @@ jobs:
         run: |
           php artisan migrate:fresh --seed --force
           php artisan incident:snapshot site-data
-      - name: TypeScript export matches Laravel export byte for byte
-        run: npm run parity
+      - name: Committed golden files match a fresh export
+        run: |
+          for f in incident.json customer-update.md postmortem.md status-posts.json history.json; do diff -u "tests/golden/$f" "site-data/$f"; done
+      - name: Parser benchmark (TypeScript and PHP)
+        run: npm run bench
       - name: Static walkthrough build
         run: npm run build:pages
 
