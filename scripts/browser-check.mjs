@@ -157,6 +157,7 @@ async function pagesFlows(page) {
   // Import: load the sample, parse, untick one, commit.
   await page.click('#tab-import');
   await page.click('#load-sample');
+  await page.waitForFunction(() => document.querySelector('#logs').value.length > 0); // the sample is fetched
   await page.click('#import-form button[type=submit]');
   await page.waitForSelector('#imp-commit');
   check(await page.locator('.imp-row').count() === 9, 'pages: import preview lists 9 entries');

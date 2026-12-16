@@ -1,5 +1,37 @@
 # Release notes
 
+## v0.2.0 (2026-12-16)
+
+Paste-to-evidence import, DST-aware UTC handling, severity policy, response metrics, hypothesis evidence links, status-page templates and a blameless postmortem, with the same TypeScript core running in the Pages demo.
+
+- Tested commit: `d7c2b4e` (code); the release tag adds only a browser-check wait for the network-loaded sample and these notes
+- CI run: https://github.com/iammehedi1/incident-timeline/actions/runs/49845185293 (success)
+- Pages run: https://github.com/iammehedi1/incident-timeline/actions/runs/49845185176 (success, deployed)
+- Pages URL: https://iammehedi1.github.io/incident-timeline/
+
+### Checks run locally (macOS, PHP 8.6.0, Node 24.24)
+
+| Check | Command | Result |
+|---|---|---|
+| PHPUnit, 38 tests (unit, feature, golden exports) | `php artisan test` | passed |
+| Larastan level 8 | `vendor/bin/phpstan analyse --memory-limit=1G` | 0 errors |
+| Pint | `vendor/bin/pint --test` | passed |
+| TypeScript tests, 25 (golden parity, 10 fixtures, DST property, fuzz) | `npm test` | passed |
+| Typecheck | `npx tsc --noEmit` | passed |
+| Golden files match a fresh export | `php artisan incident:snapshot site-data` + `diff` | identical |
+| Browser check, app, 1440x900 + 390x844 + keyboard | `node scripts/browser-check.mjs app http://127.0.0.1:10700` | all passed |
+| Browser check, demo (vite preview) | `node scripts/browser-check.mjs pages http://127.0.0.1:10703/` | all passed |
+
+### Checks run in CI (ubuntu-latest, PHP 8.4, Node 24)
+
+Pint, Larastan, `php artisan test`, typecheck, `npm test`, `npm run build`, seed + snapshot + golden diff, parser benchmark, `npm run build:pages`, both browser checks in Playwright Chromium.
+
+### Published URL verification
+
+- `curl` on `/`, `incident.json`, `postmortem.md`, `sample.log`, `history.json`: all 200.
+- `node scripts/browser-check.mjs pages https://iammehedi1.github.io/incident-timeline/`: all passed (desktop, mobile, keyboard, import, hypotheses, status, exports).
+- `impeccable detect --json` on the live URL: no findings.
+
 ## v0.1.0 (2026-12-09)
 
 First public release: Laravel 13 + TypeScript (Vite 8) + SQLite incident timeline, seeded PHP-FPM incident, Markdown exports, static walkthrough on GitHub Pages.
